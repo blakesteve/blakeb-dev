@@ -15,7 +15,7 @@ import { join } from "node:path";
 
 /**
  * How many apps consume Roster, which nothing can read from here. A scan of every
- * `package.json` in the workspace on 15 Nov 2026 (node_modules and the retired
+ * `package.json` in the workspace on 3 Dec 2026 (node_modules and the retired
  * ball-pickems-api left out, Roster itself and the stray unpacked tarball in
  * `package/` not counted), each confirmed at its origin default branch, found
  * nine: bb-memorial-web, blakeb-dev, bragging-rocks, game-verdict, inner-squad,
