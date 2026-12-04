@@ -9,12 +9,11 @@
   padding-bottom: 14px;
 }
 
-/* The Tabs scroll inside their own box. The page never scrolls sideways. */
+/* Room to shrink: Roster's Tabs scroll inside themselves where they don't fit
+   (5.25.0), so the page never scrolls sideways. */
 .cs-tabs {
   min-width: 0;
   max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 
 .cs-skip {

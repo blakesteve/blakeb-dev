@@ -912,7 +912,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           </p>
           <p>
             <strong>A button-shaped link gets the button&rsquo;s classes.</strong> Roster&rsquo;s{" "}
-            <Code>Button</Code> is typed to <Code>HTMLButtonElement</Code>, as of 5.23.0, and the most
+            <Code>Button</Code> is typed to <Code>HTMLButtonElement</Code>, as of 5.28.0, and the most
             common control on a portfolio is a button-shaped thing that navigates. A button with an{" "}
             <Code>onClick</Code> router push loses middle-click and the right role, and hand-rolling
             the link is how the two above got written twice. So the library exports{" "}
