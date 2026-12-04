@@ -305,8 +305,8 @@ export const caseStudies: Record<string, CaseStudy> = {
          is private, so there is nothing for the GitHub reader to reach, which
          makes it the only number on this card that can go stale silently. */
       /* `git rev-list --count origin/main` after a fetch: main is dev plus its
-         release merges. 1007395. */
-      { value: "1,274", label: "Commits", source: "Nov 2026 snapshot · main · private repo" },
+         release merges. f428062, 3 Dec 2026. */
+      { value: "1,295", label: "Commits", source: "Dec 2026 snapshot · main · private repo" },
       { value: "50 KB", label: "Per browse page", source: "was 1.8 MB" },
     ],
     stack: [
@@ -748,8 +748,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         /* Matches `git rev-list --count origin/main` after a fetch, which is
            the same count the GitHub API reports and the same thing the live
            path above renders. Not a local working copy, which drifts ahead.
-           Last checked 15 Nov 2026, at 8fd068d. */
-        value: "411",
+           Last checked 3 Dec 2026, at 64a480b. */
+        value: "439",
         label: "Commits",
         source: "since Feb 2026",
         commitsFrom: "blakesteve/roster",
@@ -765,7 +765,7 @@ export const caseStudies: Record<string, CaseStudy> = {
               label: "Tests",
               source: `live · roster @ ${meta.version}`,
             }
-          : { value: "3,135", label: "Tests", source: "roster @ 5.23.0" })(
+          : { value: "3,429", label: "Tests", source: "roster @ 5.28.0" })(
         getRosterMeta(),
       ),
       { value: String(ROSTER_APPS.count), label: "Apps consuming it", source: "including this one" },
@@ -912,7 +912,7 @@ export const caseStudies: Record<string, CaseStudy> = {
           </p>
           <p>
             <strong>A button-shaped link gets the button&rsquo;s classes.</strong> Roster&rsquo;s{" "}
-            <Code>Button</Code> is typed to <Code>HTMLButtonElement</Code>, as of 5.23.0, and the most
+            <Code>Button</Code> is typed to <Code>HTMLButtonElement</Code>, as of 5.28.0, and the most
             common control on a portfolio is a button-shaped thing that navigates. A button with an{" "}
             <Code>onClick</Code> router push loses middle-click and the right role, and hand-rolling
             the link is how the two above got written twice. So the library exports{" "}
@@ -1593,8 +1593,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   "bragging-rocks": {
     lede: "A community where rock collectors around the world show off their collections. Each member keeps a cabinet, and each week the hosts set a theme and everyone may bring one rock to the table. Ask what a rock is, and the other members can help identify it.",
     stats: [
-      /* Its GitHub releases, read 24 Nov 2026. */
-      { value: "31", label: "Releases", source: "0.1.0 to 0.25.0, since October 2026" },
+      /* Its GitHub releases, read 3 Dec 2026. */
+      { value: "36", label: "Releases", source: "0.1.0 to 0.29.0, since October 2026" },
       { value: "0", label: "Location data in photos", source: "redrawn, then read back twice" },
       { value: "3", label: "Seals name a rock", source: "and over two thirds agree" },
       { value: "142 ms", label: "Hero paint", source: "production build, 4x throttle" },
@@ -1602,7 +1602,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     stack: [
       { k: "Framework", v: "Next.js 16, App Router" },
       { k: "Runtime", v: "React 19" },
-      { k: "Data", v: "Supabase Postgres, 29 migrations" },
+      { k: "Data", v: "Supabase Postgres, 30 migrations" },
       { k: "Sign-in", v: "Emailed code or Google" },
       { k: "Photos", v: "Cloudflare R2, sharp" },
       { k: "UI", v: "@blakesteve/roster" },
@@ -1747,7 +1747,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         >
           <p>
             Privacy pages go stale quietly, because nothing connects the sentence to the code. Here
-            34 tests at release 0.25.0 pin the page&rsquo;s facts to the code they describe: what
+            34 tests at release 0.29.0 pin the page&rsquo;s facts to the code they describe: what
             analytics runs, how a photo is redrawn, how long a sign-in code lasts. Change one of those
             and the suite fails until
             the page says the new truth, so a true page can&rsquo;t drift false without anyone being
@@ -1764,7 +1764,7 @@ export const caseStudies: Record<string, CaseStudy> = {
             Merging a change doesn&rsquo;t reach production by itself. A merge runs a light set of
             checks, migrates staging, deploys it and smoke-tests it. A release migrates production,
             builds it staged with no domain, smoke-tests that, promotes it, then smoke-tests the live
-            site and checks it&rsquo;s serving that exact build. Release 0.25.0 passed
+            site and checks it&rsquo;s serving that exact build. Release 0.29.0 passed
             36 of 36 checks staged and 37 of 37 live, a real round trip through photo storage among
             them.
           </p>
@@ -1832,7 +1832,7 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
 
   tehon: {
-    lede: "An app for practicing written Japanese: a page a day, each stroke graded as it ends against the model it copies. It’s coming soon to iPhone, iPad and Android and isn’t out yet. Nine of its twelve build steps are done.",
+    lede: "An app for practicing written Japanese: a page a day, each stroke graded as it ends against the model it copies. It’s coming soon to iPhone, iPad and Android and isn’t out yet. All twelve of its build steps are done.",
     stats: [
       /* A development build: ROADMAP step 3, Part A (461b4fe), "120 frames a
          second of 120 Hz, 5 dropped of 463". It says "the Pixel", and the README
@@ -1840,8 +1840,8 @@ export const caseStudies: Record<string, CaseStudy> = {
          measurement, so the study doesn't print it. */
       { value: "120 fps", label: "Ink on a 120 Hz phone", source: "Pixel 9 Pro, 120 Hz" },
       { value: "25 ms", label: "Opening a year's notebook", source: "Pixel, cold, median; was 495" },
-      { value: "2,843", label: "Tests", source: "CI at 14ef879, Nov 2026 snapshot" },
-      { value: "9 of 12", label: "Build steps done", source: "Nov 2026 snapshot" },
+      { value: "3,208", label: "Tests", source: "CI at ce5a17a, Dec 2026 snapshot" },
+      { value: "12 of 12", label: "Build steps done", source: "Dec 2026 snapshot" },
     ],
     stack: [
       { k: "Framework", v: "Expo 58, expo-router" },
@@ -2041,14 +2041,14 @@ export const caseStudies: Record<string, CaseStudy> = {
 
         <Section
           eyebrow="Where it stands"
-          title="Nine steps of twelve"
-          dek="Writing, reviewing, kanji, words, lessons and two quiet sounds are in. Three build steps are left before a beta. It's coming soon to both stores, and there's nothing to download yet."
+          title="Twelve steps of twelve"
+          dek="Writing, reviewing, kanji, words, lessons and two quiet sounds are in, and every build step is done. A beta comes next. It's coming soon to both stores, and there's nothing to download yet."
         >
           <p>
-            Nine of the twelve steps are done: the log, the look, watched and held lines, the particle
-            check, the stroke data, the content, the book itself and its contents page. The tenth is
-            under way. It gives a learner&rsquo;s own hand a page of its own, and postcards come next.
-            Then racing your own ghost, and the way to take a notebook out and bring it back.
+            All twelve steps are done: the log, the look, watched and held lines, the particle check,
+            the stroke data, the content, the book itself and its contents page, then a page of a
+            learner&rsquo;s own hand with its postcards, racing your own ghost, and the way to take a
+            notebook out and bring it back.
           </p>
           <Shot
             press={thContentsLight}
@@ -2057,7 +2057,7 @@ export const caseStudies: Record<string, CaseStudy> = {
             caption="The contents page, on an iPad"
           />
           <p>
-            After that is a beta on both platforms. Stroke order and models come from KanjiVG, by Ulrich
+            What comes next is a beta on both platforms. Stroke order and models come from KanjiVG, by Ulrich
             Apel, under CC BY-SA 3.0.
           </p>
         </Section>

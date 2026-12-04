@@ -256,7 +256,7 @@ describe("prose voice", () => {
     /* Opening of each file, and then the closing paragraph of its last
        section. Both ends have to survive. */
     expect(caseStudies).toContain("Multi-sport pick");
-    expect(caseStudies).toContain("After that is a beta on both platforms. Stroke order and models come from");
+    expect(caseStudies).toContain("What comes next is a beta on both platforms. Stroke order and models come from");
 
     expect(posts).toContain("Tailwind v4 generates utilities from theme tokens");
     /* The tail anchor moves with each new post: it has to be the file's last

@@ -210,7 +210,7 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
         </div>
 
         <Card data-roster="Card" padding="none" className={`${cardClass} ink-schedule`}>
-          <Stamp name="Tabs" className="ink-tabs">
+          <Stamp name="Tabs">
             <Tabs
               tabs={job.tabs.map((label, at) => ({ id: String(at), label }))}
               activeTab={tab}

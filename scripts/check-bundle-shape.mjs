@@ -105,6 +105,16 @@ const PKG = "@blakesteve/roster";
 /**
  * Ceiling on emitted client CSS, same walk, every .css under `static`.
  *
+ * Raised 3 December 2026 for Roster 5.23.0 to 5.28.0, from 285,863. `main` at
+ * 989b61f on 5.23.0 measures 285,447; this branch on 5.28.0 measures 313,326,
+ * 27,463 over. Roster's stylesheet, which ships whole, grew 27,461 on disk,
+ * 176,483 to 203,944, read from each release's tarball: 5.24.0 +18,780, mostly
+ * Button's new variants (tint, tint-subtle, plain), tile layout and compact
+ * size, 5.25.0 +6,373, 5.26.0 0, 5.27.0 +635 and 5.28.0 +1,673. None of 5.24.0's
+ * new looks renders on this site. Through Tailwind that's 27,942 here, and dropping the two tab
+ * scroll boxes 5.25.0 makes redundant (`.cs-tabs`' overflow, `.ink-tabs`) saved
+ * 63. The site's own CSS moved by nothing else. 328,245 keeps the 4.7614% slack.
+ *
  * Raised 6 November 2026 for Ink swap, from 261,563. `main` at f564b7a on Roster
  * 5.19.0 measures 252,474. Ink swap's route stylesheet, Bragging Rocks' printed edges and the `@font-face`
  * rules take
@@ -158,7 +168,7 @@ const PKG = "@blakesteve/roster";
  *
  * This is the ceiling that reports the day Roster's stylesheet changes shape.
  */
-const CLIENT_CSS_CEILING = 285_863;
+const CLIENT_CSS_CEILING = 328_245;
 
 const problems = [];
 
