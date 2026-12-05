@@ -441,7 +441,8 @@ export function InkSwap({
 
   return (
     <div className="ink-swap">
-      <Stamp name="RadioTileGroup">
+      {/* Three across from 320px, so at large text a job's name breaks inside its tile. */}
+      <Stamp name="RadioTileGroup" className="[overflow-wrap:anywhere]">
         <RadioTileGroup
           label="Pick a job"
           value={picked}

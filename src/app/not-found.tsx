@@ -55,7 +55,7 @@ export default function NotFound() {
               style={{ color: ink, "--rest": rest } as React.CSSProperties}
               className={
                 "misplate block font-[family-name:var(--font-display)] " +
-                "text-[clamp(6rem,26vw,18rem)] font-bold uppercase leading-[0.8] " +
+                "text-[clamp(min(6rem,30vw),26vw,18rem)] font-bold uppercase leading-[0.8] " +
                 "tracking-[-0.06em] mix-blend-multiply dark:mix-blend-screen " +
                 (i === 0 ? "" : "absolute inset-0")
               }

@@ -163,7 +163,7 @@
   margin: 12px 0 0.16em;
   color: var(--job-ink);
   font-family: var(--job-display);
-  font-size: clamp(3rem, 10.5cqw, 7.4rem);
+  font-size: clamp(min(3rem, 18cqw), 10.5cqw, 7.4rem);
   line-height: 0.92;
   text-wrap: balance;
 }

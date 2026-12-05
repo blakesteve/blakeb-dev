@@ -76,13 +76,13 @@ export default async function Home() {
 
       {/* Hero */}
       <section className="pt-12 sm:pt-16">
-        <h1 className="m-0 font-[family-name:var(--font-display)] text-[clamp(2.5rem,7.4vw,6rem)] font-bold uppercase leading-[0.9] tracking-[-0.045em] text-balance">
+        <h1 className="m-0 font-[family-name:var(--font-display)] text-[clamp(min(2.5rem,15vw),7.4vw,6rem)] font-bold uppercase leading-[0.9] tracking-[-0.045em] text-balance">
           Engineer.
           <br />
           Fluent in <span className="text-spot">designer.</span>
         </h1>
 
-        <div className="mt-8 grid gap-6 border-t border-rule pt-6 sm:grid-cols-[1.55fr_1fr] sm:gap-12">
+        <div className="mt-8 grid gap-6 border-t border-rule pt-6 [overflow-wrap:anywhere] sm:grid-cols-[1.55fr_1fr] sm:gap-12">
           <p className="m-0 max-w-[48ch] text-[1.0625rem] leading-relaxed">
             {capitalize(yearsShippingWords())} years building interfaces, and lately everything behind them: Postgres
             schemas, cached queries, rate limits, cron jobs, a Discord bot. Currently Lead Front
@@ -105,7 +105,7 @@ export default async function Home() {
       </section>
 
       {/* System strip — read from the installed package, not transcribed. */}
-      <section className="mt-10 overflow-hidden rounded-[3px] border border-rule bg-panel">
+      <section className="mt-10 overflow-hidden rounded-[3px] border border-rule bg-panel [overflow-wrap:anywhere]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-4 py-2">
           <REyebrow>Built with @blakesteve/roster</REyebrow>
           <REyebrow>
@@ -133,7 +133,7 @@ export default async function Home() {
       </section>
 
       {/* Instances */}
-      <section className="pt-10">
+      <section className="pt-10 [overflow-wrap:anywhere]">
         <RLabeledDivider
           label="Instances"
           trailing={String(projects.length).padStart(2, "0")}
@@ -177,7 +177,7 @@ export default async function Home() {
                   </REyebrow>
                 </div>
 
-                <h2 className="m-0 font-[family-name:var(--font-display)] text-2xl font-bold uppercase leading-none tracking-[-0.03em]">
+                <h2 className="m-0 font-[family-name:var(--font-display)] text-[min(1.5rem,10vw)] font-bold uppercase leading-none tracking-[-0.03em]">
                   {/* Stretched so the whole card is the target; the host link
                       above sits on z-10 to stay independently clickable. */}
                   <Link

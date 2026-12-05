@@ -89,3 +89,12 @@ jobs:
       # job ever fails for want of an env var, the degradation path is the bug.
       - name: Build
         run: npm run build
+
+      # Every route on a phone, at 100% and 200% text, in both engines: no page
+      # may scroll sideways. Reads the build above; its browser reaches nothing
+      # off the runner.
+      - name: Browsers for the reflow check
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Reflow at 200% text
+        run: npm run check:reflow

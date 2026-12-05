@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "check:ramps": "node scripts/check-ramps.mjs",
     "check:bundle": "node scripts/check-bundle-shape.mjs",
+    "check:reflow": "node scripts/check-reflow.mjs",
     "prebuild": "node scripts/check-ramps.mjs",
     "postbuild": "node scripts/check-bundle-shape.mjs"
   },
@@ -29,6 +30,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
+    "playwright": "1.58.2",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.10"

@@ -339,6 +339,20 @@ route's first-load JS crosses its budget in `scripts/route-budgets.mjs`, or if
 emitted CSS crosses its ceiling. It runs on `postbuild`, because unlike the ramp
 check it reads build output rather than source.
 
+`npm run check:reflow` fails if any page scrolls sideways on a phone. After a build
+it starts the site, reads every route Next prerendered, adds a missing page for the
+404, and loads each in Chromium and WebKit at 320 and 375px, with the root font at
+100% and 200%, in both states: 19 routes, 304 loads. It fails on a short sweep too,
+so a manifest it can't read isn't a pass. One overflow is Roster's and pinned by
+size until Roster fixes it (`ROSTER` in the script). It needs the browsers once,
+`npx playwright install chromium webkit`, and CI runs it after the build.
+
+At 200% text, display type shrinks with the viewport (`min(2.125rem, 12vw)` and the
+like, never below its 100% size from 320px up), and the few containers that hold a
+URL, a package name or code let a word break (`overflow-wrap: anywhere`). At 100%
+text nothing moved: every element's box matched `main` on every route from 320 to
+1440px, in both engines, when this landed.
+
 A route's first load is what a visitor downloads to open it: the build
 manifest's root files plus that page's entry files, each file once, polyfills
 out. Each route's cap is its measured figure plus 25,000 bytes, and a route the
@@ -734,14 +748,15 @@ has to prove it still contains a known sentence from each file and has still
 dropped a known comment. Without that, a one-character change to the stripper
 would turn both real checks into `[] === []` and they would stay green forever.
 
-Nothing covers the pages or the layout, and X-ray's placing is covered but its
-measuring isn't. That is still a gap, just a smaller and more deliberate one
-than before.
+No test covers the pages' layout beyond `check:reflow`'s one question (does a page
+run off a phone's screen), and X-ray's placing is covered but its measuring isn't.
+That is still a gap, just a smaller and more deliberate one than before.
 
-`check:ramps` and `check:bundle` are the other automated checks, and each
-guards one narrow thing: color ordering, and the shape and size of the emitted
-bundle. They run on `prebuild` and `postbuild`; the tests do not, so a red
-suite will not block a deploy.
+`check:ramps`, `check:bundle` and `check:reflow` are the other automated checks,
+and each guards one narrow thing: color ordering, the shape and size of the emitted
+bundle, and pages that run off a phone's screen. The first two run on `prebuild`
+and `postbuild`, so they block a deploy. The third runs only in CI, so like the
+tests, a red run won't block one.
 
 ## Deploying
 

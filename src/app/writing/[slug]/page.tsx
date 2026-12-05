@@ -52,7 +52,7 @@ export default async function PostPage(props: PageProps<"/writing/[slug]">) {
           </div>
 
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-            <h1 data-page-title className="m-0 max-w-[26ch] font-[family-name:var(--font-display)] text-[clamp(1.875rem,5vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.03em]">
+            <h1 data-page-title className="m-0 max-w-[26ch] font-[family-name:var(--font-display)] text-[clamp(min(1.875rem,12vw),5vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.03em]">
               {post.title}
             </h1>
             <TldrToggle anchor />
@@ -62,7 +62,7 @@ export default async function PostPage(props: PageProps<"/writing/[slug]">) {
           </p>
         </header>
 
-        <div className="pt-7">{post.body}</div>
+        <div className="pt-7 [overflow-wrap:anywhere]">{post.body}</div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-rule pt-5">
           <Link href="/writing" className="no-underline">
