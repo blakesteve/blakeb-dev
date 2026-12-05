@@ -152,7 +152,7 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
               Roster knowing anything about this site's palette. The display
               face is the one thing Stat does not offer, so it rides along. */}
           <dl
-            className="mt-7 flex flex-wrap gap-x-10 gap-y-6 border-t border-rule pt-4 text-[var(--world-ink)]"
+            className="mt-7 flex flex-wrap gap-x-10 gap-y-6 border-t border-rule pt-4 text-[var(--world-ink)] [overflow-wrap:anywhere]"
             style={FIGURE_GRAYS}
           >
             {stats.map((stat) => (

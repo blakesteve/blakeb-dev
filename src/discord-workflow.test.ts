@@ -71,7 +71,9 @@ describe("the settings, read from the file", () => {
   it("runs on CI's image, so this test runs the script where the job does", () => {
     const images = (file: string) => [...file.matchAll(/^ {4}runs-on: (.+)$/gm)].map((m) => m[1]);
     expect(images(WORKFLOW)).toEqual(["ubuntu-latest"]);
-    expect(images(CI)).toEqual(["ubuntu-latest", "ubuntu-latest", "ubuntu-latest"]);
+    /* Test, where this file runs, matches the Discord job. Build is pinned apart:
+       its Playwright browsers install on 24.04, not on 26.04. */
+    expect(images(CI)).toEqual(["ubuntu-latest", "ubuntu-latest", "ubuntu-24.04"]);
   });
 
   it("matches CI: its name, its push to main, and the three jobs a red post names", () => {
