@@ -67,7 +67,10 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the reflow check's Playwright (1.58.2, pinned
+    # in package.json) installs its browsers on 24.04 and refuses 26.04, which
+    # ubuntu-latest became in December 2026. Move both together.
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
