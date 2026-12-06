@@ -115,9 +115,9 @@ export const projects: Project[] = [
     onRoster: true,
     props: [
       { label: "Stack", value: "Next 16 · Supabase · Cloudflare R2" },
-      /* Its GitHub releases, 0.1.0 to 0.29.0 (9 Oct to 3 Dec 2026), read 3 Dec.
+      /* Its GitHub releases, 0.1.0 to 0.29.1 (9 Oct to 4 Dec 2026), read 5 Dec.
          No member figures here, on purpose. */
-      { label: "Scale", value: "36 releases since October", accent: true },
+      { label: "Scale", value: "37 releases since October", accent: true },
       { label: "Note", value: "Photos never carry a location" },
     ],
   },
@@ -224,8 +224,8 @@ export const projects: Project[] = [
     world: { press: "#23604a", blueline: "#5c8b77", pressInk: "#23604a", bluelineInk: "#93bba8" },
     props: [
       { label: "Stack", value: "Expo 58 · React Native · Skia" },
-      /* Jest's total in CI at ce5a17a, 3 Dec 2026; the steps are ROADMAP's index there. */
-      { label: "Scale", value: "3,208 tests · 12 of 12 steps", accent: true },
+      /* Jest's total in CI at c1c357c, 5 Dec 2026; the steps are ROADMAP's index there. */
+      { label: "Scale", value: "3,286 tests · 12 of 12 steps", accent: true },
       { label: "Note", value: "Collects nothing, sends nothing" },
     ],
   },

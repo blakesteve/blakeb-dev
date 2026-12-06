@@ -70,7 +70,7 @@ export default function AboutPage() {
       <header className="mx-auto w-full max-w-[1180px] px-6 pt-11 sm:px-8">
         <div className="grid gap-8 lg:grid-cols-[1fr_380px] lg:gap-12">
           <div>
-            <h1 className="m-0 pb-[14px] font-[family-name:var(--font-display)] text-[clamp(2.125rem,6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
+            <h1 className="m-0 pb-[14px] font-[family-name:var(--font-display)] text-[clamp(min(2.125rem,12vw),6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
               Howdy.
             </h1>
             <p className="m-0 max-w-[54ch] text-[1.0625rem] leading-[1.58] text-ink-soft">
@@ -231,7 +231,7 @@ export default function AboutPage() {
           label="Off the clock"
           className="pb-1 [&>[role=presentation]]:bg-rule"
         />
-        <div className="grid gap-8 pt-5 lg:grid-cols-[1fr_1fr] lg:gap-12">
+        <div className="grid gap-8 pt-5 [overflow-wrap:anywhere] lg:grid-cols-[1fr_1fr] lg:gap-12">
           <RDescriptionList
             layout="stacked"
             size="md"
@@ -286,7 +286,7 @@ export default function AboutPage() {
           ))}
         </div>
 
-        <div className="grid gap-3 pt-3 sm:grid-cols-2">
+        <div className="grid gap-3 pt-3 [overflow-wrap:anywhere] sm:grid-cols-2">
           <RCard padding="none" className="press-panel flex flex-col gap-[10px] overflow-visible px-[15px] py-[14px]">
             <REyebrow>Pressed with</REyebrow>
             <RDescriptionList

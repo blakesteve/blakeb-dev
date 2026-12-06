@@ -19,7 +19,7 @@ export default function WritingIndexPage() {
       <TopBar section="writing" />
 
       <header className="mx-auto w-full max-w-[1180px] px-6 pt-11 sm:px-8">
-        <h1 className="m-0 pb-[14px] font-[family-name:var(--font-display)] text-[clamp(2.125rem,6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
+        <h1 className="m-0 pb-[14px] font-[family-name:var(--font-display)] text-[clamp(min(2.125rem,12vw),6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
           Writing
         </h1>
         <p className="m-0 max-w-[54ch] text-[1.0625rem] leading-[1.58] text-ink-soft">

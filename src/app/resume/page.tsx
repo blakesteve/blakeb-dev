@@ -94,11 +94,13 @@ export default function ResumePage() {
         </div>
 
         {/* ---- Skills ---- */}
-        <section className="pt-7">
+        {/* A container, so the list can stack where its own width is under 15rem:
+            only at large text on a phone, never at 100% from 320px. */}
+        <section className="@container pt-7">
           <h2 className="m-0 border-b border-rule pb-1 font-[family-name:var(--font-util)] text-[10px] uppercase tracking-[0.16em] text-ink-faint">
             Skills
           </h2>
-          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-5 gap-y-[5px] pt-3 print:gap-y-[3px]">
+          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-5 gap-y-[5px] pt-3 @max-[15rem]:grid-cols-1 print:gap-y-[3px]">
             {SKILLS.map(({ group, items }) => (
               <div key={group} className="contents">
                 <dt className="whitespace-nowrap font-[family-name:var(--font-util)] text-[10px] uppercase tracking-[0.1em] text-ink-faint">

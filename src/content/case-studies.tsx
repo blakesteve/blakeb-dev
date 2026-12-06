@@ -305,8 +305,8 @@ export const caseStudies: Record<string, CaseStudy> = {
          is private, so there is nothing for the GitHub reader to reach, which
          makes it the only number on this card that can go stale silently. */
       /* `git rev-list --count origin/main` after a fetch: main is dev plus its
-         release merges. f428062, 3 Dec 2026. */
-      { value: "1,295", label: "Commits", source: "Dec 2026 snapshot · main · private repo" },
+         release merges. 3cc82bf, 5 Dec 2026. */
+      { value: "1,307", label: "Commits", source: "Dec 2026 snapshot · main · private repo" },
       { value: "50 KB", label: "Per browse page", source: "was 1.8 MB" },
     ],
     stack: [
@@ -748,8 +748,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         /* Matches `git rev-list --count origin/main` after a fetch, which is
            the same count the GitHub API reports and the same thing the live
            path above renders. Not a local working copy, which drifts ahead.
-           Last checked 3 Dec 2026, at 64a480b. */
-        value: "439",
+           Last checked 5 Dec 2026, at 524e3ec. */
+        value: "441",
         label: "Commits",
         source: "since Feb 2026",
         commitsFrom: "blakesteve/roster",
@@ -1593,8 +1593,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   "bragging-rocks": {
     lede: "A community where rock collectors around the world show off their collections. Each member keeps a cabinet, and each week the hosts set a theme and everyone may bring one rock to the table. Ask what a rock is, and the other members can help identify it.",
     stats: [
-      /* Its GitHub releases, read 3 Dec 2026. */
-      { value: "36", label: "Releases", source: "0.1.0 to 0.29.0, since October 2026" },
+      /* Its GitHub releases, read 5 Dec 2026. */
+      { value: "37", label: "Releases", source: "0.1.0 to 0.29.1, since October 2026" },
       { value: "0", label: "Location data in photos", source: "redrawn, then read back twice" },
       { value: "3", label: "Seals name a rock", source: "and over two thirds agree" },
       { value: "142 ms", label: "Hero paint", source: "production build, 4x throttle" },
@@ -1747,7 +1747,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         >
           <p>
             Privacy pages go stale quietly, because nothing connects the sentence to the code. Here
-            34 tests at release 0.29.0 pin the page&rsquo;s facts to the code they describe: what
+            34 tests at release 0.29.1 pin the page&rsquo;s facts to the code they describe: what
             analytics runs, how a photo is redrawn, how long a sign-in code lasts. Change one of those
             and the suite fails until
             the page says the new truth, so a true page can&rsquo;t drift false without anyone being
@@ -1764,7 +1764,7 @@ export const caseStudies: Record<string, CaseStudy> = {
             Merging a change doesn&rsquo;t reach production by itself. A merge runs a light set of
             checks, migrates staging, deploys it and smoke-tests it. A release migrates production,
             builds it staged with no domain, smoke-tests that, promotes it, then smoke-tests the live
-            site and checks it&rsquo;s serving that exact build. Release 0.29.0 passed
+            site and checks it&rsquo;s serving that exact build. Release 0.29.1 passed
             36 of 36 checks staged and 37 of 37 live, a real round trip through photo storage among
             them.
           </p>
@@ -1840,7 +1840,7 @@ export const caseStudies: Record<string, CaseStudy> = {
          measurement, so the study doesn't print it. */
       { value: "120 fps", label: "Ink on a 120 Hz phone", source: "Pixel 9 Pro, 120 Hz" },
       { value: "25 ms", label: "Opening a year's notebook", source: "Pixel, cold, median; was 495" },
-      { value: "3,208", label: "Tests", source: "CI at ce5a17a, Dec 2026 snapshot" },
+      { value: "3,286", label: "Tests", source: "CI at c1c357c, Dec 2026 snapshot" },
       { value: "12 of 12", label: "Build steps done", source: "Dec 2026 snapshot" },
     ],
     stack: [

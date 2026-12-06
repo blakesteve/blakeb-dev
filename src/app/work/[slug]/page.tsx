@@ -139,7 +139,7 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
               once this scrolls away the bar reveals its own copy, so the lens
               stays reachable without a second source of truth. */}
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-[14px]">
-            <h1 data-page-title className="m-0 font-[family-name:var(--font-display)] text-[clamp(2.125rem,6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
+            <h1 data-page-title className="m-0 font-[family-name:var(--font-display)] text-[clamp(min(2.125rem,12vw),6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
               {project.name}
             </h1>
             <TldrToggle anchor />
@@ -152,7 +152,7 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
               Roster knowing anything about this site's palette. The display
               face is the one thing Stat does not offer, so it rides along. */}
           <dl
-            className="mt-7 flex flex-wrap gap-x-10 gap-y-6 border-t border-rule pt-4 text-[var(--world-ink)]"
+            className="mt-7 flex flex-wrap gap-x-10 gap-y-6 border-t border-rule pt-4 text-[var(--world-ink)] [overflow-wrap:anywhere]"
             style={FIGURE_GRAYS}
           >
             {stats.map((stat) => (
@@ -179,7 +179,7 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
           Scoped to this slug: the egg belongs where its story is. */}
       {slug === "game-verdict" && <CrtEasterEgg />}
 
-      <div className="mx-auto grid w-full max-w-[1180px] gap-7 px-6 pt-8 sm:px-8 lg:grid-cols-[1.5fr_0.95fr] lg:gap-12">
+      <div className="mx-auto grid w-full max-w-[1180px] gap-7 px-6 pt-8 [overflow-wrap:anywhere] sm:px-8 lg:grid-cols-[1.5fr_0.95fr] lg:gap-12">
         {/* Capped for the stacked layout — above lg the grid column does it. */}
         <div className="max-w-[68ch]">{study.body}</div>
 

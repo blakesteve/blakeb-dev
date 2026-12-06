@@ -67,7 +67,10 @@ jobs:
 
   build:
     name: Build
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the reflow check's Playwright (1.58.2, pinned
+    # in package.json) installs its browsers on 24.04 and refuses 26.04, which
+    # ubuntu-latest became in December 2026. Move both together.
+    runs-on: ubuntu-24.04
 
     steps:
       - uses: actions/checkout@v4
@@ -89,3 +92,12 @@ jobs:
       # job ever fails for want of an env var, the degradation path is the bug.
       - name: Build
         run: npm run build
+
+      # Every route on a phone, at 100% and 200% text, in both engines: no page
+      # may scroll sideways. Reads the build above; its browser reaches nothing
+      # off the runner.
+      - name: Browsers for the reflow check
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Reflow at 200% text
+        run: npm run check:reflow

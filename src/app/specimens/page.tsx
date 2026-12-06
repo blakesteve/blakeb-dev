@@ -80,7 +80,7 @@ export default function SpecimensPage() {
       <TopBar section="specimens" />
 
       <header className="mx-auto w-full max-w-[1180px] px-6 pb-2 pt-11 sm:px-8">
-        <h1 className="m-0 pb-[14px] font-[family-name:var(--font-display)] text-[clamp(2.125rem,6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
+        <h1 className="m-0 pb-[14px] font-[family-name:var(--font-display)] text-[clamp(min(2.125rem,12vw),6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
           {SPECIMENS_PAGE.label}
         </h1>
         <p className="m-0 max-w-[56ch] text-[1.0625rem] leading-[1.58] text-ink-soft">

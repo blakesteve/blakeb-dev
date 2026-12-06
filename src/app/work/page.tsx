@@ -34,7 +34,7 @@ export default async function WorkIndexPage() {
       <TopBar section="work" />
 
       <header className="mx-auto w-full max-w-[1180px] px-6 pt-11 sm:px-8">
-        <h1 className="m-0 pb-[14px] font-[family-name:var(--font-display)] text-[clamp(2.125rem,6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
+        <h1 className="m-0 pb-[14px] font-[family-name:var(--font-display)] text-[clamp(min(2.125rem,12vw),6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
           The work
         </h1>
         <p className="m-0 max-w-[56ch] text-[1.0625rem] leading-[1.58] text-ink-soft">
@@ -64,14 +64,14 @@ export default async function WorkIndexPage() {
                   {/* The folio number, set in the project's own ink. */}
                   <span
                     aria-hidden="true"
-                    className="font-[family-name:var(--font-display)] text-[2.25rem] font-bold leading-none tracking-[-0.04em] text-[var(--world-ink)] lg:text-[2.75rem]"
+                    className="font-[family-name:var(--font-display)] text-[min(2.25rem,12vw)] font-bold leading-none tracking-[-0.04em] text-[var(--world-ink)] lg:text-[2.75rem]"
                   >
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
                   <div className="flex flex-col gap-2">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <h2 className="m-0 font-[family-name:var(--font-display)] text-[1.5rem] font-bold uppercase leading-none tracking-[-0.03em]">
+                      <h2 className="m-0 font-[family-name:var(--font-display)] text-[min(1.5rem,10vw)] font-bold uppercase leading-none tracking-[-0.03em]">
                         <Link
                           href={`/work/${project.slug}`}
                           className="world-focus text-ink no-underline decoration-2 underline-offset-4 transition-colors hover:text-[var(--world-ink)] hover:underline"
@@ -110,7 +110,7 @@ export default async function WorkIndexPage() {
                   {/* Always stacked above lg, never side by side: the host
                       labels vary enough in width that wrapping is decided by
                       the project name, which reads as an accident. */}
-                  <div className="flex flex-wrap items-start gap-2 lg:flex-col lg:items-end">
+                  <div className="flex flex-wrap items-start gap-2 [overflow-wrap:anywhere] lg:flex-col lg:items-end">
                     <RCta href={`/work/${project.slug}`} tint="var(--world)" ink="var(--world-ink)">
                       Case study →
                     </RCta>
