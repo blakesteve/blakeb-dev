@@ -1,5 +1,5 @@
 {
-  "copied": "November 15, 2026",
+  "copied": "December 7, 2026",
   "jobs": {
     "gv": {
       "--roster-gray-100": "#f1f5f9",
@@ -238,6 +238,17 @@
       "--roster-success-900": "#332c26",
       "--roster-success-950": "#26201a",
       "--roster-white": "#f5ead5"
+    },
+    "tehon": {
+      "--roster-control-text": "#1c2620",
+      "--roster-font-ui": "\"BIZ UDPGothic\", \"Hiragino Sans\", \"Noto Sans JP\", system-ui, sans-serif",
+      "--roster-primary-600": "#23604a",
+      "--roster-primary-700": "#23604a",
+      "--roster-ring": "#23604a",
+      "--roster-ring-offset": "#fdfdf8",
+      "--roster-tile-bg-checked": "color-mix(in srgb, #23604a 8%, transparent)",
+      "--roster-tile-border": "#558a6f",
+      "--roster-tile-border-checked": "#23604a"
     }
   }
 }

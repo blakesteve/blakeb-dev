@@ -27,6 +27,10 @@ const APPS = {
     dark: true,
   },
   br: { repo: "bragging-rocks", file: "src/app/globals.css" },
+  /* tehon.app, the site: Tehon's app is React Native and has no Roster. Its day
+     look sits at :root, and its night is behind a media query and
+     `[data-theme="night"]`, which `overrides` reads past. */
+  tehon: { repo: "tehon-site", file: "src/app/globals.css" },
 };
 
 const raw = ({ repo }, file) =>
@@ -84,8 +88,8 @@ writeFileSync(
 );
 
 /* Bragging Rocks prints its buttons with a cut edge and a grain, and carves its
-   seals in vermilion. Those are that app's own, so they're copied too, scoped to its
-   job. */
+   seals in vermilion; Tehon's seal is pressed in shu. Those are each app's own, so
+   they're copied too, scoped to its job. */
 const PRINT = [
   "--edge-ctl-tl",
   "--edge-ctl-br",
@@ -100,12 +104,18 @@ const declarations = PRINT.map((name) => {
   if (!line) throw new Error(`Bragging Rocks no longer declares ${name}`);
   return line;
 });
+/* The day's shu, the first one tehon.app declares: its night one comes later. */
+const shu = raw(APPS.tehon, APPS.tehon.file).split("\n").find((text) => text.trim().startsWith("--shu:"));
+if (!shu) throw new Error("tehon.app no longer declares --shu");
 
 writeFileSync(
   join(root, "src/app/specimens/ink-print.css"),
-  `/* Copied from Bragging Rocks by scripts/copy-job-tokens.mjs. Don't edit by hand. */
+  `/* Copied from Bragging Rocks and tehon.app by scripts/copy-job-tokens.mjs. Don't edit by hand. */
 [data-job="br"] {
 ${declarations.join("\n")}
+}
+[data-job="tehon"] {
+${shu}
 }
 `,
 );

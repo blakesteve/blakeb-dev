@@ -31,6 +31,8 @@ export type Job = {
   mono: string;
   /** Bragging Rocks prints its buttons and pills with a cut edge and a grain. */
   printed?: boolean;
+  /** A seal on each timeline step: Bragging Rocks' carved one, Tehon's pressed one. */
+  seal?: "carved" | "pressed";
   displayCase: "uppercase" | "none";
   displayTrack: string;
   displayWeight: number;

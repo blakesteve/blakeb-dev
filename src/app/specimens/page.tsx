@@ -3,7 +3,7 @@ import { TopBar } from "@/components/top-bar";
 import { SiteFooter } from "@/components/site-footer";
 import { REyebrow, RLabeledDivider, storyHref } from "@/lib/roster-ui";
 import { SPECIMENS_PAGE } from "@/lib/nav";
-import { getProject } from "@/lib/projects";
+import { siteHost } from "@/lib/projects";
 import {
   ROSTER_APPS,
   getRosterComponents,
@@ -25,12 +25,6 @@ export const metadata = {
   description: `One set of components, ${ROSTER_APPS.words} apps. The sheet reprints in the tokens of ${REPRINTED_APPS.words} of them, one at a time, with every part of the library below it.`,
 };
 
-/** A project's site, for a job's slug line, from the one list of them. */
-function hostOf(slug: string, fallback: string) {
-  const live = getProject(slug)?.links.find((link) => link.kind === "live");
-  return live ? new URL(live.href).host : fallback;
-}
-
 export default function SpecimensPage() {
   const version = getRosterVersion();
   const components = getRosterComponents();
@@ -45,10 +39,11 @@ export default function SpecimensPage() {
     ),
     tests: getRosterMeta()?.tests ?? null,
     hosts: {
-      gv: hostOf("game-verdict", "gameverdict.app"),
-      retrospect: hostOf("retrospect", "retrospect-seven.vercel.app"),
-      megasquad: hostOf("megasquad", "megasquad.org"),
-      br: hostOf("bragging-rocks", "bragging.rocks"),
+      gv: siteHost("game-verdict", "gameverdict.app"),
+      retrospect: siteHost("retrospect", "retrospect-seven.vercel.app"),
+      megasquad: siteHost("megasquad", "megasquad.org"),
+      br: siteHost("bragging-rocks", "bragging.rocks"),
+      tehon: siteHost("tehon", "tehon.app"),
     },
   });
 

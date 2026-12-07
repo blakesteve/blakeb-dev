@@ -343,8 +343,8 @@ check it reads build output rather than source.
 it starts the site, reads every route Next prerendered, adds a missing page for the
 404, and loads each in Chromium and WebKit at 320 and 375px, with the root font at
 100% and 200%, in both states: 19 routes, 304 loads. It fails on a short sweep too,
-so a manifest it can't read isn't a pass. One overflow is Roster's and pinned by
-size until Roster fixes it (`ROSTER` in the script). It needs the browsers once,
+so a manifest it can't read isn't a pass. No Roster overflow is pinned now; a row in
+`ROSTER` in the script pins one by size until Roster fixes it. It needs the browsers once,
 `npx playwright install chromium webkit`, and CI runs it after the build.
 
 At 200% text, display type shrinks with the viewport (`min(2.125rem, 12vw)` and the
@@ -479,7 +479,7 @@ string. It now reports only what it can know: whether it was given a link.
 
 ## Ink swap
 
-`/specimens` opens on one sheet of live Roster components and six jobs. Pick one
+`/specimens` opens on one sheet of live Roster components and seven jobs. Pick one
 and the sheet reprints in that product's tokens, fonts and words, and the page
 around it holds still, apart from the sheet's registration marks, which snap into
 register while a tile or the sheet is under the pointer or holding focus, and again
@@ -505,7 +505,10 @@ The tokens are a copy, on purpose: `node scripts/copy-job-tokens.mjs` reads each
 app's production branch from the sibling repos, which Vercel doesn't have, and
 writes `content/job-tokens.json` with the date, and `app/specimens/ink-print.css`:
 the cut edges, grain and vermilion Bragging Rocks prints its buttons, pills and
-timeline seals with, which that app's generators draw. The page prints the date. Re-run
+timeline seals with, which that app's generators draw, and the shu Tehon presses its
+seal in. Tehon's tokens are tehon.app's, its site, since Tehon's app is React Native
+and has no Roster; the copier reads the site's day look and skips its night. The
+page prints the date. Re-run
 it when an app's palette moves, then check contrast again in a browser: 0 pairs under
 AA on every job in the page's light and dark states is a gate, not an aim. Read every
 visible text run on the sheet, each tab, the open accordion, `Select` and `Dialog`, at
@@ -513,8 +516,9 @@ visible text run on the sheet, each tab, the open accordion, `Select` and `Dialo
 its color with the element's and every ancestor's `opacity` multiplied in, over its
 stacked backgrounds, a printed control's `::before` among them. Reading color alone
 passes text that's faded. `tools/audit.cjs` in the press check's prototype is where
-this started, but it reads the prototype's pages and has none of that. There's no
-script here, because this repo doesn't carry Playwright.
+this started, but it reads the prototype's pages and has none of that. There's still
+no script here, though the repo now carries Playwright for `check:reflow`; Tehon's
+plate was audited that way by hand when it landed, 0 of 1,816 runs under AA.
 
 The words are in `content/jobs.ts`, in each product's own vocabulary, and every
 figure on a reprint is a sample, which the page says. The two jobs about Roster
@@ -524,7 +528,10 @@ their words and tokens never reach a client chunk.
 The product fonts are `preload: false`, so a visitor who never picks a job never
 downloads one. Bragging Rocks' two are local Latin slices (`app/specimens/fonts/`,
 under the OFL), because `next/font/google` brings every unicode slice's
-`@font-face` for a Japanese face, whatever `subsets` says: 368 KB of CSS.
+`@font-face` for a Japanese face, whatever `subsets` says: 368 KB of CSS. Tehon's
+are tehon.app's own subsets, copied from its `public/fonts`: BIZ UDPGothic, which
+carries its Latin and sets every word on the plate, and Klee One, which carries
+only the Japanese, digits and punctuation that site prints and sets the seal.
 
 ## Contact sheet
 

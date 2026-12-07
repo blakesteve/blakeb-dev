@@ -3,13 +3,14 @@ import { ROSTER_APPS } from "@/lib/roster";
 import copied from "./job-tokens.json";
 
 /**
- * Ink swap's six jobs: the words each one prints, in that product's own register.
+ * Ink swap's seven jobs: the words each one prints, in that product's own register.
  *
  * Tokens come from `job-tokens.json`, which `scripts/copy-job-tokens.mjs` writes.
  * The surfaces are mapped by hand from each app's CSS, because not all of them are
  * `--roster-*` tokens. Every figure on a reprint is a sample, and the page says so.
  * BB's Grove is left out on purpose: a memorial isn't a demo reel. inner-squad is
- * internal, and Tehon has no Roster.
+ * internal. Tehon's app is React Native and has no Roster, but its site, tehon.app,
+ * runs on it, so Tehon's job is the site's tokens and faces.
  */
 
 export const JOB_TOKENS_COPIED = copied.copied;
@@ -38,11 +39,11 @@ type Live = {
   components: number;
   tiers: Record<string, number>;
   tests: number | null;
-  hosts: { gv: string; retrospect: string; megasquad: string; br: string };
+  hosts: { gv: string; retrospect: string; megasquad: string; br: string; tehon: string };
 };
 
 export function buildJobs({ version, components, tiers, tests, hosts }: Live): Job[] {
-  const { gv, retrospect, megasquad, br } = copied.jobs;
+  const { gv, retrospect, megasquad, br, tehon } = copied.jobs;
   const tierBar = (colors: [string, string, string]) =>
     (["atoms", "molecules", "organisms"] as const).map((tier, at) => ({
       label: `${tier[0].toUpperCase()}${tier.slice(1)}`,
@@ -344,6 +345,7 @@ export function buildJobs({ version, components, tiers, tests, hosts }: Live): J
       scheme: "light",
       source: overrides(br),
       printed: true,
+      seal: "carved",
       tokens: br,
       ground: "#f5ead5",
       ink: "#26201a",
@@ -376,7 +378,7 @@ export function buildJobs({ version, components, tiers, tests, hosts }: Live): J
       pill: "Still open",
       alert: {
         title: "One rock per person per week",
-        body: "You can change it until the table closes Sunday at midnight, your time.",
+        body: "The table closes Sunday at midnight, your time.",
       },
       tabs: ["This week", "Past tables", "My cabinet"],
       timeline: "This week",
@@ -395,6 +397,63 @@ export function buildJobs({ version, components, tiers, tests, hosts }: Live): J
       progress: { label: "Uploading photos", value: 72 },
       accordion: { title: "My cabinet", body: "Every member keeps a cabinet of their rocks." },
       badges: ["Yours", "Still open", "This week"],
+      people: PRINT_PEOPLE,
+    },
+    {
+      id: "tehon",
+      whose: "Tehon's",
+      name: "Tehon",
+      host: hosts.tehon,
+      scheme: "light",
+      source: overrides(tehon),
+      /* Its seal, 見, seen, pressed on a page when its lines are handed in. */
+      seal: "pressed",
+      tokens: tehon,
+      /* tehon.app's day: the desk, and the book's page as the card. */
+      ground: "#e4ece2",
+      ink: "#1c2620",
+      soft: "#53635a",
+      card: "#fdfdf8",
+      rule: "#d3dfd5",
+      display: 'var(--job-font-biz-udp), "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif',
+      ui: 'var(--job-font-biz-udp), "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif',
+      mono: 'var(--job-font-biz-udp), "Hiragino Sans", system-ui, sans-serif',
+      displayCase: "none",
+      displayTrack: "0",
+      displayWeight: 700,
+      kicker: "Today's page",
+      title: "A page a day",
+      lede: "A practice book for writing Japanese by hand. Each day opens on today's page: a few lines to write, box by box, and the teacher's circle on every box you got right.",
+      /* tehon.app's own inks, not Roster's ramp: the site overrides only 600 and 700. */
+      /* Shu is the teacher's circle on tehon.app, so the circled boxes are shu. */
+      segments: [
+        { label: "Circled", value: 78, color: "#cf3a22" },
+        { label: "Helped", value: 9, color: "#9cc4ad" },
+        { label: "Not yet", value: 13, color: "#53635a" },
+      ],
+      stats: [
+        { value: "No. 37", label: "Page" },
+        { value: "4", label: "Lines today" },
+        { value: "78%", label: "Boxes circled" },
+      ],
+      primary: "Hand it in",
+      secondary: "Show me",
+      pill: "With the model",
+      alert: { title: "Seen", body: "The page's seal lands once today's lines are handed in." },
+      tabs: ["Today", "Contents", "Your hand"],
+      timeline: "Today's lines",
+      steps: [
+        { title: "With the model", when: "Line 1" },
+        { title: "From memory", when: "Line 2" },
+        { title: "From English", when: "Line 3" },
+      ],
+      input: { label: "Your name on the cover", value: "Mira Vale" },
+      select: { label: "Write with", options: ["Pen", "Brush"] },
+      slider: { label: "Pen width", value: 3, min: 1, max: 5, step: 1, decimals: 0, unit: "" },
+      toggle: "Show romaji",
+      progress: { label: "Today's page", value: 50 },
+      accordion: { title: "Your hand", body: "Every page you've written, kept in your own hand." },
+      badges: ["Seen", "With the model", "From memory"],
       people: PRINT_PEOPLE,
     },
   ];

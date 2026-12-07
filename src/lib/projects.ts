@@ -115,9 +115,9 @@ export const projects: Project[] = [
     onRoster: true,
     props: [
       { label: "Stack", value: "Next 16 · Supabase · Cloudflare R2" },
-      /* Its GitHub releases, 0.1.0 to 0.29.1 (9 Oct to 4 Dec 2026), read 5 Dec.
+      /* Its GitHub releases, 0.1.0 to 0.30.0 (9 Oct to 7 Dec 2026), read 7 Dec.
          No member figures here, on purpose. */
-      { label: "Scale", value: "37 releases since October", accent: true },
+      { label: "Scale", value: "39 releases since October", accent: true },
       { label: "Note", value: "Photos never carry a location" },
     ],
   },
@@ -224,8 +224,8 @@ export const projects: Project[] = [
     world: { press: "#23604a", blueline: "#5c8b77", pressInk: "#23604a", bluelineInk: "#93bba8" },
     props: [
       { label: "Stack", value: "Expo 58 · React Native · Skia" },
-      /* Jest's total in CI at c1c357c, 5 Dec 2026; the steps are ROADMAP's index there. */
-      { label: "Scale", value: "3,286 tests · 12 of 12 steps", accent: true },
+      /* Jest's total in CI at f0b1f76, 7 Dec 2026; the steps are ROADMAP's index there. */
+      { label: "Scale", value: "3,332 tests · 12 of 12 steps", accent: true },
       { label: "Note", value: "Collects nothing, sends nothing" },
     ],
   },
@@ -233,6 +233,17 @@ export const projects: Project[] = [
 
 export function getProject(slug: string) {
   return projects.find((p) => p.slug === slug);
+}
+
+/**
+ * A project's site, for a slug line: its live link's host, or, for a project with
+ * none yet (Tehon, before it launches), its own site's. The fallback only for a
+ * slug that isn't a project or has neither.
+ */
+export function siteHost(slug: string, fallback: string, list: Project[] = projects): string {
+  const links = list.find((p) => p.slug === slug)?.links ?? [];
+  const link = links.find((l) => l.kind === "live") ?? links.find((l) => l.kind === "site");
+  return link ? new URL(link.href).host : fallback;
 }
 
 /**

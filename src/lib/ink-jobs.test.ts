@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { REPRINTED_APPS, buildJobs } from "@/content/jobs";
 import copied from "@/content/job-tokens.json";
 import { jobInk } from "./ink-jobs";
+import { getProject, siteHost } from "./projects";
 import { ROSTER_APPS, getRosterShippedTokens } from "./roster";
 
 const shipped = getRosterShippedTokens();
@@ -14,7 +15,7 @@ const jobs = buildJobs({
   components: 70,
   tiers: { atoms: 30, molecules: 30, organisms: 10 },
   tests: 3000,
-  hosts: { gv: "gameverdict.app", retrospect: "retrospect.test", megasquad: "megasquad.org", br: "bragging.rocks" },
+  hosts: { gv: "gameverdict.app", retrospect: "retrospect.test", megasquad: "megasquad.org", br: "bragging.rocks", tehon: "tehon.app" },
 });
 const job = (id: string) => {
   const found = jobs.find((candidate) => candidate.id === id);
@@ -23,7 +24,7 @@ const job = (id: string) => {
 };
 
 describe("the jobs", () => {
-  it("are the six, in order, starting at rest", () => {
+  it("are the seven, in order, starting at rest", () => {
     expect(jobs.map(({ id }) => id)).toEqual([
       "site",
       "shipped",
@@ -31,6 +32,7 @@ describe("the jobs", () => {
       "retrospect",
       "megasquad",
       "br",
+      "tehon",
     ]);
     expect(jobs[0].scheme).toBe("page");
   });
@@ -48,7 +50,7 @@ describe("the jobs", () => {
       components: 70,
       tiers: {},
       tests: null,
-      hosts: { gv: "a", retrospect: "b", megasquad: "c", br: "d" },
+      hosts: { gv: "a", retrospect: "b", megasquad: "c", br: "d", tehon: "e" },
     });
     expect(site.stats.map(({ label }) => label)).toEqual(["Components", "Apps"]);
   });
@@ -62,7 +64,7 @@ describe("the jobs", () => {
   it("counts the apps it reprints, which isn't every app Roster runs in", () => {
     /* This site at rest and "as shipped" aren't reprints of an app. */
     const apps = jobs.filter(({ id }) => id !== "site" && id !== "shipped");
-    expect(REPRINTED_APPS).toEqual({ count: 4, words: "four" });
+    expect(REPRINTED_APPS).toEqual({ count: 5, words: "five" });
     expect(apps).toHaveLength(REPRINTED_APPS.count);
     expect(REPRINTED_APPS.count).toBeLessThan(ROSTER_APPS.count);
   });
@@ -75,7 +77,42 @@ describe("the jobs", () => {
       "Retrospect's",
       "MegaSquad's",
       "Bragging Rocks'",
+      "Tehon's",
     ]);
+  });
+
+  /* tehon.app runs on Roster though Tehon's app doesn't: its plate is the site's
+     day, in the site's own faces, under the site's own seal and host. On main
+     there's no such job and this fails. */
+  it("reprints Tehon in tehon.app's tokens, faces, seal and host", () => {
+    const tehon = job("tehon");
+    expect(tehon.tokens).toEqual(copied.jobs.tehon);
+    expect(tehon.tokens["--roster-primary-600"]).toBe("#23604a");
+    expect([tehon.ground, tehon.ink, tehon.card]).toEqual(["#e4ece2", "#1c2620", "#fdfdf8"]);
+    for (const face of [tehon.display, tehon.ui, tehon.mono]) expect(face).toMatch(/^var\(--job-font-biz-udp\), /);
+    expect(tehon.seal).toBe("pressed");
+    expect(tehon.printed).toBeUndefined();
+    const ink = jobInk(tehon, shipped, false);
+    expect(ink.vars["--roster-primary-700"]).toBe("#23604a");
+    expect(readFileSync("src/app/specimens/ink-print.css", "utf8")).toMatch(/\[data-job="tehon"\] \{\n {2}--shu: #cf3a22;\n\}/);
+    expect(readFileSync("src/app/specimens/job-fonts.ts", "utf8")).toContain('"./fonts/biz-udp-gothic-700.woff2"');
+  });
+
+  /* The page's slug lines come from siteHost. Tehon has no live link, only its site;
+     a sentinel fallback shows the lookup found it, and every other host is its live link's. */
+  it("finds each plate's host, Tehon's from its site link", () => {
+    expect(siteHost("tehon", "NOT FOUND")).toBe("tehon.app");
+    const live = ["game-verdict", "retrospect", "megasquad", "bragging-rocks"];
+    expect(live.map((slug) => siteHost(slug, "NOT FOUND"))).toEqual(
+      live.map((slug) => new URL(getProject(slug)!.links.find((l) => l.kind === "live")!.href).host),
+    );
+    expect(siteHost("no-such-project", "fallback.test")).toBe("fallback.test");
+    expect(readFileSync("src/app/specimens/page.tsx", "utf8")).toContain('tehon: siteHost("tehon", "tehon.app")');
+  });
+
+  it("gives Bragging Rocks' table its current words", () => {
+    expect(job("br").alert.body).toBe("The table closes Sunday at midnight, your time.");
+    expect(JSON.stringify(jobs)).not.toMatch(/change it until the table closes/i);
   });
 
   it("carries the words Blake ruled on", () => {
@@ -284,9 +321,10 @@ describe("the sheet", () => {
     expect(legend).not.toMatch(/opacity-\d/);
   });
 
-  it("gives only a printed job its seals", () => {
-    expect(source).toContain("...(job.printed && {");
-    expect(source).toContain("<JobSeal");
+  it("gives only a job with a seal its seals, each its own", () => {
+    expect(source).toContain("...(job.seal && {");
+    expect(source).toMatch(/job\.seal === "carved" \? \(\s*<JobSeal[\s\S]*?\) : \(\s*<PressedSeal/);
+    expect(jobs.filter(({ seal }) => seal).map(({ id, seal }) => `${id} ${seal}`)).toEqual(["br carved", "tehon pressed"]);
   });
 
   it("stays out of every other route", () => {

@@ -33,7 +33,7 @@ import { RegistrationMark } from "@/components/registration-mark";
 import { jobInk, type Job, type JobInk } from "@/lib/ink-jobs";
 import { RButton, REyebrow, RStat } from "@/lib/roster-ui";
 import { PORTAL_ROOT } from "@/lib/xray-scan";
-import { JobSeal } from "./job-seal";
+import { JobSeal, PressedSeal } from "./job-seal";
 import "./ink-swap.css";
 import "./ink-print.css";
 
@@ -228,8 +228,13 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
                 id: String(at),
                 title,
                 when,
-                ...(job.printed && {
-                  marker: <JobSeal text={String(at + 1)} tilt={SEAL_TILTS[at % SEAL_TILTS.length]} />,
+                ...(job.seal && {
+                  marker:
+                    job.seal === "carved" ? (
+                      <JobSeal text={String(at + 1)} tilt={SEAL_TILTS[at % SEAL_TILTS.length]} />
+                    ) : (
+                      <PressedSeal text={String(at + 1)} tilt={SEAL_TILTS[at % SEAL_TILTS.length]} />
+                    ),
                 }),
               }))}
             />
