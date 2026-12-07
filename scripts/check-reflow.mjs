@@ -40,18 +40,10 @@ const FLOOR = 15;
  * to its route, width and text size and to at most its measured size. If one
  * grows, or stops happening, this fails, so a fix in Roster removes its row.
  */
-const ROSTER = [
-  {
-    route: "/specimens",
-    width: 320,
-    text: 200,
-    max: 4,
-    why:
-      "LabeledDivider: a nowrap flex row keeps both of its gaps around a rule " +
-      "that has shrunk to nothing (76 + 24 + 0 + 24 + 152 in 224). While it's " +
-      "pinned, a site overflow of 4px or less on this page at this size would hide behind it",
-  },
-];
+/* Empty since Roster 5.29.0: LabeledDivider's count takes its own line on
+   /specimens at 320px and 200%, the 4px #64 pinned here. A row is { route, width,
+   text, max, why }. */
+const ROSTER = [];
 
 function routes() {
   const manifest = JSON.parse(readFileSync(join(ROOT, ".next", "prerender-manifest.json"), "utf8"));
@@ -161,4 +153,4 @@ if (failures.length) {
   for (const f of failures) console.error(`  ${f}`);
   process.exit(1);
 }
-console.log(`✓ reflow: ${seen.size} routes, ${loads} loads, none scrolls sideways at 320 or 375px, 100% or 200% text, ${ROSTER.length} Roster overflow pinned`);
+console.log(`✓ reflow: ${seen.size} routes, ${loads} loads, none scrolls sideways at 320 or 375px, 100% or 200% text, ${ROSTER.length} Roster overflow(s) pinned`);
