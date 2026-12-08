@@ -30,10 +30,10 @@ import {
   Timeline,
 } from "@blakesteve/roster";
 import { RegistrationMark } from "@/components/registration-mark";
-import { jobInk, type Job, type JobInk } from "@/lib/ink-jobs";
+import { jobInk, lookFor, type Job, type JobInk } from "@/lib/ink-jobs";
 import { RButton, REyebrow, RStat } from "@/lib/roster-ui";
 import { PORTAL_ROOT } from "@/lib/xray-scan";
-import { JobSeal } from "./job-seal";
+import { JobSeal, PressedSeal } from "./job-seal";
 import "./ink-swap.css";
 import "./ink-print.css";
 
@@ -142,7 +142,8 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
 
   const [tab, setTab] = useState("0");
   const [picked, setPicked] = useState<string | number>(job.select.options[0]);
-  const [level, setLevel] = useState<number | null>(job.slider.value);
+  const slider = job.slider;
+  const [level, setLevel] = useState<number | null>(slider?.value ?? null);
   const [toggled, setToggled] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -228,8 +229,13 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
                 id: String(at),
                 title,
                 when,
-                ...(job.printed && {
-                  marker: <JobSeal text={String(at + 1)} tilt={SEAL_TILTS[at % SEAL_TILTS.length]} />,
+                ...(job.seal && {
+                  marker:
+                    job.seal === "carved" ? (
+                      <JobSeal text={String(at + 1)} tilt={SEAL_TILTS[at % SEAL_TILTS.length]} />
+                    ) : (
+                      <PressedSeal text={String(at + 1)} tilt={SEAL_TILTS[at % SEAL_TILTS.length]} />
+                    ),
                 }),
               }))}
             />
@@ -249,17 +255,19 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
               size="sm"
             />
           </Stamp>
-          <Stamp name="Slider">
-            <Slider
-              label={job.slider.label}
-              value={level}
-              onChange={setLevel}
-              min={job.slider.min}
-              max={job.slider.max}
-              step={job.slider.step}
-              formatValue={(value) => `${value.toFixed(job.slider.decimals)}${job.slider.unit}`}
-            />
-          </Stamp>
+          {slider && (
+            <Stamp name="Slider">
+              <Slider
+                label={slider.label}
+                value={level}
+                onChange={setLevel}
+                min={slider.min}
+                max={slider.max}
+                step={slider.step}
+                formatValue={(value) => `${value.toFixed(slider.decimals)}${slider.unit}`}
+              />
+            </Stamp>
+          )}
           <Stamp name="Switch">
             <Switch checked={toggled} onChange={setToggled} label={job.toggle} ariaLabel={job.toggle} />
           </Stamp>
@@ -287,7 +295,9 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
           </Stamp>
           <div className="ink-badges">
             <span data-roster="Badge">
-              <Badge variant="primary">{job.badges[0]}</Badge>
+              <Badge variant="primary" fill="soft">
+                {job.badges[0]}
+              </Badge>
             </span>
             <span data-roster="Badge">
               <Badge variant="primary" fill="solid">
@@ -349,7 +359,7 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
  * they mount.
  */
 export function InkSwap({
-  jobs,
+  jobs: given,
   shipped,
   fonts,
 }: {
@@ -358,6 +368,8 @@ export function InkSwap({
   fonts: string;
 }) {
   const pageDark = useSyncExternalStore(subscribeToPage, isPageDark, () => false);
+  /* MegaSquad's and Tehon's plates, and their tiles, show the look the page is in. */
+  const jobs = useMemo(() => given.map((job) => lookFor(job, pageDark)), [given, pageDark]);
   const [id, setId] = useState(jobs[0].id);
   /* The tile moves at once and the sheet a frame later, inside the transition. The
      tiles compare a key press against their own value, so a stale one loses it. */
@@ -419,36 +431,47 @@ export function InkSwap({
     [jobs],
   );
 
-  const tiles = jobs.map((candidate) => ({
-    value: candidate.id,
-    label: candidate.name,
-    description: candidate.source.split(" · ")[0],
-    picture: (
-      <span className="ink-tile" aria-hidden="true">
-        <i style={{ background: candidate.scheme === "page" ? "var(--paper)" : candidate.ground }} />
-        <i
-          style={{
-            background:
-              candidate.scheme === "page"
-                ? "var(--roster-primary-500)"
-                : (candidate.tokens["--roster-primary-500"] ?? shipped["--roster-primary-500"]),
-          }}
-        />
-        <i style={{ background: candidate.scheme === "page" ? "var(--ink)" : candidate.ink }} />
-      </span>
-    ),
-  }));
+  /* A tile's three swatches, its ground, primary and ink. Both looks go in the
+     markup and the page's class picks one, so a dark visitor's first paint, before
+     the page's look is read, shows the night too. */
+  const swatches = (candidate: Job) =>
+    candidate.scheme === "page"
+      ? ["var(--paper)", "var(--roster-primary-500)", "var(--ink)"]
+      : [
+          candidate.ground,
+          candidate.tokens["--roster-primary-500"] ?? shipped["--roster-primary-500"],
+          candidate.ink,
+        ];
+  const tiles = given.map((candidate) => {
+    const [day, night] = [swatches(lookFor(candidate, false)), swatches(lookFor(candidate, true))];
+    return {
+      value: candidate.id,
+      label: candidate.name,
+      description: candidate.source.split(" · ")[0],
+      picture: (
+        <span className="ink-tile" aria-hidden="true">
+          {day.map((color, at) => (
+            <i key={at} style={{ "--swatch-day": color, "--swatch-night": night[at] } as React.CSSProperties} />
+          ))}
+        </span>
+      ),
+    };
+  });
 
   return (
     <div className="ink-swap">
-      {/* Three across from 320px, so at large text a job's name breaks inside its tile. */}
+      {/* Three across from 320px, so at large text a job's name breaks inside its tile.
+          Seven tiles, and no row holds one alone: under md this site's own tile leads
+          the full width with the six apps three and three below it, four and three
+          from md, and all seven in a row from lg. */}
       <Stamp name="RadioTileGroup" className="[overflow-wrap:anywhere]">
         <RadioTileGroup
           label="Pick a job"
           value={picked}
           onChange={reprint}
           options={tiles}
-          columns={{ base: 3, sm: 3, md: 6 }}
+          columns={{ base: 3, sm: 3, md: 4, lg: 7 }}
+          optionsClassName="max-md:[&>:first-child]:col-span-full"
         />
       </Stamp>
 

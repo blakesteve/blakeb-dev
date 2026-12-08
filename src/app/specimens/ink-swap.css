@@ -17,6 +17,10 @@
 }
 .ink-tile i {
   flex: 1;
+  background: var(--swatch-day);
+}
+.dark .ink-tile i {
+  background: var(--swatch-night);
 }
 
 .ink-wrap {

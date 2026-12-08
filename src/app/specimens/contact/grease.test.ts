@@ -27,21 +27,32 @@ describe("the grease pencil's data", () => {
     expect(atLeast(getRosterVersion(), NEWEST.version)).toBe(true);
   });
 
-  /* Spec 7.2's marks today, as literals. */
-  it("circles only the newest release's additions, and crosses the deprecated", () => {
-    const marked = Object.fromEntries(
+  const marksOn = (version: string) =>
+    Object.fromEntries(
       installed.flatMap((name) => {
-        const grease = greaseFor(name);
+        const grease = greaseFor(name, version);
         return grease ? [[name, grease]] : [];
       }),
     );
-    expect(marked).toEqual({
-      LiquidTabs: { kind: "deprecated", use: "Tabs" },
-      RadioTileGroup: { kind: "new", version: "5.18.0" },
-      Timeline: { kind: "new", version: "5.18.0" },
-    });
+
+  /* Spec 7.2's marks today, as literals: on 5.30.0, 5.18.0's additions are
+     old news, so only the deprecated stamp is left. */
+  it("stamps the deprecated, and circles nothing once past the newest addition's minor", () => {
+    expect(marksOn(getRosterVersion())).toEqual({ LiquidTabs: { kind: "deprecated", use: "Tabs" } });
+    expect(marksOn("5.30.0")).toEqual({ LiquidTabs: { kind: "deprecated", use: "Tabs" } });
+  });
+
+  it("circles only the newest release's additions while still on its minor line", () => {
+    for (const version of ["5.18.0", "5.18.3"]) {
+      expect(marksOn(version)).toEqual({
+        LiquidTabs: { kind: "deprecated", use: "Tabs" },
+        RadioTileGroup: { kind: "new", version: "5.18.0" },
+        Timeline: { kind: "new", version: "5.18.0" },
+      });
+    }
     /* Tabs came in 5.15.0: an older addition, no circle. */
-    expect(greaseFor("Tabs")).toBeNull();
+    expect(greaseFor("Tabs", "5.18.0")).toBeNull();
+    expect(marksOn("5.19.0")).toEqual({ LiquidTabs: { kind: "deprecated", use: "Tabs" } });
   });
 
   it("puts the words the drawing can't say into the caption", () => {

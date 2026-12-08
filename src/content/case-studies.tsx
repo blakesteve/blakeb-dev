@@ -748,8 +748,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         /* Matches `git rev-list --count origin/main` after a fetch, which is
            the same count the GitHub API reports and the same thing the live
            path above renders. Not a local working copy, which drifts ahead.
-           Last checked 5 Dec 2026, at 524e3ec. */
-        value: "441",
+           Last checked 7 Dec 2026, at 6c012e5. */
+        value: "446",
         label: "Commits",
         source: "since Feb 2026",
         commitsFrom: "blakesteve/roster",
@@ -765,7 +765,7 @@ export const caseStudies: Record<string, CaseStudy> = {
               label: "Tests",
               source: `live · roster @ ${meta.version}`,
             }
-          : { value: "3,429", label: "Tests", source: "roster @ 5.28.0" })(
+          : { value: "3,555", label: "Tests", source: "roster @ 5.30.0" })(
         getRosterMeta(),
       ),
       { value: String(ROSTER_APPS.count), label: "Apps consuming it", source: "including this one" },
@@ -911,12 +911,12 @@ export const caseStudies: Record<string, CaseStudy> = {
             on the contact block, once on a case study sidebar, identical markup both times.
           </p>
           <p>
-            <strong>A button-shaped link gets the button&rsquo;s classes.</strong> Roster&rsquo;s{" "}
-            <Code>Button</Code> is typed to <Code>HTMLButtonElement</Code>, as of 5.28.0, and the most
-            common control on a portfolio is a button-shaped thing that navigates. A button with an{" "}
+            <strong>A button-shaped link is a real link.</strong> The most common control on a
+            portfolio is a button-shaped thing that navigates. A button with an{" "}
             <Code>onClick</Code> router push loses middle-click and the right role, and hand-rolling
-            the link is how the two above got written twice. So the library exports{" "}
-            <Code>buttonVariants</Code>, the same classes to put on a real link.
+            the link is how the two above got written twice. So since 5.29.0 a{" "}
+            <Code>Button</Code> given an <Code>href</Code> renders an anchor, and the library still
+            exports <Code>buttonVariants</Code>, the same classes to put on a link of an app&rsquo;s own.
           </p>
         </Section>
 
@@ -1593,8 +1593,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   "bragging-rocks": {
     lede: "A community where rock collectors around the world show off their collections. Each member keeps a cabinet, and each week the hosts set a theme and everyone may bring one rock to the table. Ask what a rock is, and the other members can help identify it.",
     stats: [
-      /* Its GitHub releases, read 5 Dec 2026. */
-      { value: "37", label: "Releases", source: "0.1.0 to 0.29.1, since October 2026" },
+      /* Its GitHub releases, read 7 Dec 2026. */
+      { value: "39", label: "Releases", source: "0.1.0 to 0.30.0, since October 2026" },
       { value: "0", label: "Location data in photos", source: "redrawn, then read back twice" },
       { value: "3", label: "Seals name a rock", source: "and over two thirds agree" },
       { value: "142 ms", label: "Hero paint", source: "production build, 4x throttle" },
@@ -1602,7 +1602,7 @@ export const caseStudies: Record<string, CaseStudy> = {
     stack: [
       { k: "Framework", v: "Next.js 16, App Router" },
       { k: "Runtime", v: "React 19" },
-      { k: "Data", v: "Supabase Postgres, 30 migrations" },
+      { k: "Data", v: "Supabase Postgres, 31 migrations" },
       { k: "Sign-in", v: "Emailed code or Google" },
       { k: "Photos", v: "Cloudflare R2, sharp" },
       { k: "UI", v: "@blakesteve/roster" },
@@ -1747,7 +1747,7 @@ export const caseStudies: Record<string, CaseStudy> = {
         >
           <p>
             Privacy pages go stale quietly, because nothing connects the sentence to the code. Here
-            34 tests at release 0.29.1 pin the page&rsquo;s facts to the code they describe: what
+            34 tests at release 0.30.0 pin the page&rsquo;s facts to the code they describe: what
             analytics runs, how a photo is redrawn, how long a sign-in code lasts. Change one of those
             and the suite fails until
             the page says the new truth, so a true page can&rsquo;t drift false without anyone being
@@ -1764,7 +1764,7 @@ export const caseStudies: Record<string, CaseStudy> = {
             Merging a change doesn&rsquo;t reach production by itself. A merge runs a light set of
             checks, migrates staging, deploys it and smoke-tests it. A release migrates production,
             builds it staged with no domain, smoke-tests that, promotes it, then smoke-tests the live
-            site and checks it&rsquo;s serving that exact build. Release 0.29.1 passed
+            site and checks it&rsquo;s serving that exact build. Release 0.30.0 passed
             36 of 36 checks staged and 37 of 37 live, a real round trip through photo storage among
             them.
           </p>
@@ -1840,7 +1840,7 @@ export const caseStudies: Record<string, CaseStudy> = {
          measurement, so the study doesn't print it. */
       { value: "120 fps", label: "Ink on a 120 Hz phone", source: "Pixel 9 Pro, 120 Hz" },
       { value: "25 ms", label: "Opening a year's notebook", source: "Pixel, cold, median; was 495" },
-      { value: "3,286", label: "Tests", source: "CI at c1c357c, Dec 2026 snapshot" },
+      { value: "3,332", label: "Tests", source: "CI at f0b1f76, Dec 2026 snapshot" },
       { value: "12 of 12", label: "Build steps done", source: "Dec 2026 snapshot" },
     ],
     stack: [

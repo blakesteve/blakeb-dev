@@ -343,8 +343,8 @@ check it reads build output rather than source.
 it starts the site, reads every route Next prerendered, adds a missing page for the
 404, and loads each in Chromium and WebKit at 320 and 375px, with the root font at
 100% and 200%, in both states: 19 routes, 304 loads. It fails on a short sweep too,
-so a manifest it can't read isn't a pass. One overflow is Roster's and pinned by
-size until Roster fixes it (`ROSTER` in the script). It needs the browsers once,
+so a manifest it can't read isn't a pass. No Roster overflow is pinned now; a row in
+`ROSTER` in the script pins one by size until Roster fixes it. It needs the browsers once,
 `npx playwright install chromium webkit`, and CI runs it after the build.
 
 At 200% text, display type shrinks with the viewport (`min(2.125rem, 12vw)` and the
@@ -479,7 +479,7 @@ string. It now reports only what it can know: whether it was given a link.
 
 ## Ink swap
 
-`/specimens` opens on one sheet of live Roster components and six jobs. Pick one
+`/specimens` opens on one sheet of live Roster components and seven jobs. Pick one
 and the sheet reprints in that product's tokens, fonts and words, and the page
 around it holds still, apart from the sheet's registration marks, which snap into
 register while a tile or the sheet is under the pointer or holding focus, and again
@@ -494,9 +494,21 @@ to hold for that to be true:
 - **Semantic tokens re-derive in the sheet.** Roster resolves them at `:root`, so
   overriding a ramp misses them. The sheet sets `data-roster-scope`, and `.dark`
   with it on a dark job, because a scope with no `.dark` resets to light.
-- **A light job on the blueline turns its ramps over.** `.dark` on `<html>` can't
-  be undone below it, so `dark:` variants fire regardless. The sheet takes `.dark`
-  too and the ramps reverse, so those variants land on light values.
+- **A job drawn by day classes turns its ramps over on the blueline.** `.dark` on
+  `<html>` can't be undone below it, so `dark:` variants fire regardless. The sheet
+  takes `.dark` too and the ramps reverse, so those variants land on the values the
+  app's day classes read. That's a light app, and tehon.app's night, which points its
+  day classes at night values and never sets `.dark`. The look itself doesn't turn.
+  Neutral 700 takes 200's value rather than the mirror 300: on the sheet's pieces
+  (Card, Select, Switch, Badge, Accordion), Roster pairs a `dark:` gray-700 with a
+  day gray-200 or lighter, and 300 put chalk on a mid-green row in Tehon's open
+  `Select`. Pullquote and EmptyState pair theirs with 300, so a turned border would
+  go faint if either joined the sheet.
+- **An app with two looks shows the page's.** MegaSquad and Tehon carry a day and a
+  night (`other` in `content/jobs.ts`, `lookFor` in `lib/ink-jobs.ts`): the press
+  sheet shows each one's day and the blueline its night. Game Verdict and Retrospect
+  are dark only and Bragging Rocks light only, and keep their look on both. Nothing
+  is inverted to make a look an app doesn't have.
 - **Popups carry the job.** `Select`, `Dialog` and the rest render at `<body>`, so
   the job is copied onto Headless UI's portal root while the sheet has the pointer
   or focus. That root is an internal, and a test fails if it goes.
@@ -505,7 +517,12 @@ The tokens are a copy, on purpose: `node scripts/copy-job-tokens.mjs` reads each
 app's production branch from the sibling repos, which Vercel doesn't have, and
 writes `content/job-tokens.json` with the date, and `app/specimens/ink-print.css`:
 the cut edges, grain and vermilion Bragging Rocks prints its buttons, pills and
-timeline seals with, which that app's generators draw. The page prints the date. Re-run
+timeline seals with, which that app's generators draw, and the shu Tehon presses its
+seal in. Tehon's tokens are tehon.app's, its site, since Tehon's app is React Native
+and has no Roster. For an app with two looks the copier reads both, its job's and the
+`other` in the same file: MegaSquad's root and `.dark`, and tehon.app's root and
+`[data-theme="night"]` (the device's copy of that night, behind a media query, is
+skipped). The page prints the date. Re-run
 it when an app's palette moves, then check contrast again in a browser: 0 pairs under
 AA on every job in the page's light and dark states is a gate, not an aim. Read every
 visible text run on the sheet, each tab, the open accordion, `Select` and `Dialog`, at
@@ -513,8 +530,9 @@ visible text run on the sheet, each tab, the open accordion, `Select` and `Dialo
 its color with the element's and every ancestor's `opacity` multiplied in, over its
 stacked backgrounds, a printed control's `::before` among them. Reading color alone
 passes text that's faded. `tools/audit.cjs` in the press check's prototype is where
-this started, but it reads the prototype's pages and has none of that. There's no
-script here, because this repo doesn't carry Playwright.
+this started, but it reads the prototype's pages and has none of that. There's still
+no script here, though the repo now carries Playwright for `check:reflow`; Tehon's
+plate was audited that way by hand when it landed, 0 of 1,816 runs under AA.
 
 The words are in `content/jobs.ts`, in each product's own vocabulary, and every
 figure on a reprint is a sample, which the page says. The two jobs about Roster
@@ -524,7 +542,10 @@ their words and tokens never reach a client chunk.
 The product fonts are `preload: false`, so a visitor who never picks a job never
 downloads one. Bragging Rocks' two are local Latin slices (`app/specimens/fonts/`,
 under the OFL), because `next/font/google` brings every unicode slice's
-`@font-face` for a Japanese face, whatever `subsets` says: 368 KB of CSS.
+`@font-face` for a Japanese face, whatever `subsets` says: 368 KB of CSS. Tehon's
+are tehon.app's own subsets, copied from its `public/fonts`: BIZ UDPGothic, which
+carries its Latin and sets every word on the plate, and Klee One, which carries
+only the Japanese, digits and punctuation that site prints and sets the seal.
 
 ## Contact sheet
 
@@ -553,7 +574,9 @@ frames are written by hand in `app/specimens/contact/`:
 - `grease.ts` is the grease pencil's record: the newest release that added a
   component, and what's deprecated. Roster publishes no per-component "since",
   and a comment in its source is no record. `grease.test.ts` fails when the
-  library's count moves, so the circles move with the next addition.
+  library's count moves, so the circles move with the next addition. Circles
+  show only while the installed Roster is on that release's minor line, so a
+  sheet on 5.30.0 doesn't circle 5.18.0's additions as new.
 
 The tall frames keep their room from the server render on (`size` in the index,
 measured at rest), so a tier landing doesn't push the rows below it. The tiers
@@ -572,7 +595,7 @@ components draw.
 `Toaster` mounts on the first toast, once, for the grid and the loupe both.
 ModerationQueue's one decision empties it, so a reset puts the proof back and
 focuses it. Tabs shows both variants, since the liquid one is what LiquidTabs'
-cross points to.
+stamp points to.
 
 Motion on the sheet is paused until a frame has the pointer or focus (WCAG
 2.2.2), and the loupe runs freely. Countdown ticks on a timer CSS can't pause,
@@ -670,7 +693,7 @@ buys nothing.
 | `lib/storybook.ts` | that the Storybook URL falls back to a real deployment rather than an empty string, which is only observable in a build without `.env.local` |
 | `content/case-study-images.test.ts` | that every image a case study renders is imported from that study's own folder, that no slice is silently skipped, and that each illustrated study renders at least one of its own screenshots |
 | `app/specimens/contact/frames.test.ts` | that the Contact sheet's frames are exactly the installed package's components, each in its tier, with a specimen in its tier's chunk and a bench behind every knob, that a knob's `needs` names a knob and value the frame has and `turnKnob` keeps every pair legal, chains included, that the comparison catches an addition, a removal and a move, and the provenance as Blake confirmed it |
-| `app/specimens/contact/grease.test.ts` | that the grease pencil names only real components, that its record matches the installed library's count, and the marks as literals: circles on 5.18.0's two, a cross on LiquidTabs, and that the note's font stack ends on this site's face, never Comic Sans or a generic `cursive` |
+| `app/specimens/contact/grease.test.ts` | that the grease pencil names only real components, that its record matches the installed library's count, and the marks' data as literals: circles on 5.18.0's two only while on 5.18, LiquidTabs deprecated for Tabs, and that the note's font stack ends on this site's face, never Comic Sans or a generic `cursive` |
 | `app/worlds.test.ts` | the worlds as literals in order, each at 3:1 or more as a mark, Roster's inks at 12:1, the colors that touch told apart in three kinds of vision from the array's own order, the color bar's segments and where it's drawn, the résumé's five, the case study header's small text (a rendered Stat included), and focus and hover on a project, each with its twin |
 | `discord-workflow.test.ts` | `.github/workflows/discord.yml` run rather than read: its real `if:` against each event and its real script in bash, with stand-ins for curl and gh |
 | `app/text-ink.test.ts` | that the spot's, the second's and every world's text ink reads at 4.5:1 or more on each ground it sits on, in both states, with the old values' failures as the twin; that `worldStyle()` and the `.world` rules carry each project's ink to the page in both states; that spot and world text stay on their inks; that a world `RCta` passes its ink; and that the shipped column unsets every ink the site sets |

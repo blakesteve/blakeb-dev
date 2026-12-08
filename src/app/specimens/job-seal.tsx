@@ -50,3 +50,36 @@ export function JobSeal({ text, tilt }: { text: string; tilt: number }) {
     </svg>
   );
 }
+
+/**
+ * Tehon's pressed seal: a tall shu stamp with a paper rim, as tehon.app's own
+ * share seal, the numeral in Klee One, the face that site sets its seal and print
+ * in. Clean edges, not carved: it's pressed on a page, as the day's 見 is. Its
+ * shu is copied from tehon.app with the tokens. Decorative, so hidden.
+ */
+export function PressedSeal({ text, tilt }: { text: string; tilt: number }) {
+  return (
+    <svg
+      className="ink-seal"
+      width={21}
+      height={28}
+      viewBox="0 0 30 40"
+      aria-hidden="true"
+      focusable="false"
+      style={{ transform: `rotate(${tilt}deg)` }}
+    >
+      <rect x="1.5" y="1.5" width="27" height="37" rx="2.5" fill="var(--shu)" />
+      <rect x="3.6" y="3.6" width="22.8" height="32.8" rx="1.5" fill="none" stroke="var(--job-card)" strokeWidth="1" />
+      <text
+        x="15"
+        y="21"
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fill="var(--job-card)"
+        style={{ fontFamily: "var(--job-font-klee), var(--job-display)", fontWeight: 600, fontSize: 20 }}
+      >
+        {text}
+      </text>
+    </svg>
+  );
+}

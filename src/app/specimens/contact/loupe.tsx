@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Chip, Dialog, Sheet } from "@blakesteve/roster";
 import { RButton, REyebrow, RLink } from "@/lib/roster-ui";
-import { Live, type LoadState, type SheetFrame } from "./contact-sheet";
+import { DeprecatedStamp, Live, type LoadState, type SheetFrame } from "./contact-sheet";
 import { turnKnob } from "./frames";
 import type { FrameSpec } from "./kit";
 
@@ -55,6 +55,7 @@ export function Loupe({ frame, spec, state, open, phone, said, onStep, onClose, 
             render={(s) => (bench ? bench(props) : <s.C />)}
           />
         </div>
+        {frame.grease?.kind === "deprecated" && <DeprecatedStamp grease={frame.grease} read />}
       </div>
 
       {frame.knobs && (

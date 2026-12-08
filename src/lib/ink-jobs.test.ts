@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 
 import { REPRINTED_APPS, buildJobs } from "@/content/jobs";
 import copied from "@/content/job-tokens.json";
-import { jobInk } from "./ink-jobs";
+import { asHex, jobInk, lookFor } from "./ink-jobs";
+import { getProject, siteHost } from "./projects";
 import { ROSTER_APPS, getRosterShippedTokens } from "./roster";
 
 const shipped = getRosterShippedTokens();
@@ -14,7 +15,7 @@ const jobs = buildJobs({
   components: 70,
   tiers: { atoms: 30, molecules: 30, organisms: 10 },
   tests: 3000,
-  hosts: { gv: "gameverdict.app", retrospect: "retrospect.test", megasquad: "megasquad.org", br: "bragging.rocks" },
+  hosts: { gv: "gameverdict.app", retrospect: "retrospect.test", megasquad: "megasquad.org", br: "bragging.rocks", tehon: "tehon.app" },
 });
 const job = (id: string) => {
   const found = jobs.find((candidate) => candidate.id === id);
@@ -23,7 +24,7 @@ const job = (id: string) => {
 };
 
 describe("the jobs", () => {
-  it("are the six, in order, starting at rest", () => {
+  it("are the seven, in order, starting at rest", () => {
     expect(jobs.map(({ id }) => id)).toEqual([
       "site",
       "shipped",
@@ -31,6 +32,7 @@ describe("the jobs", () => {
       "retrospect",
       "megasquad",
       "br",
+      "tehon",
     ]);
     expect(jobs[0].scheme).toBe("page");
   });
@@ -48,7 +50,7 @@ describe("the jobs", () => {
       components: 70,
       tiers: {},
       tests: null,
-      hosts: { gv: "a", retrospect: "b", megasquad: "c", br: "d" },
+      hosts: { gv: "a", retrospect: "b", megasquad: "c", br: "d", tehon: "e" },
     });
     expect(site.stats.map(({ label }) => label)).toEqual(["Components", "Apps"]);
   });
@@ -62,7 +64,7 @@ describe("the jobs", () => {
   it("counts the apps it reprints, which isn't every app Roster runs in", () => {
     /* This site at rest and "as shipped" aren't reprints of an app. */
     const apps = jobs.filter(({ id }) => id !== "site" && id !== "shipped");
-    expect(REPRINTED_APPS).toEqual({ count: 4, words: "four" });
+    expect(REPRINTED_APPS).toEqual({ count: 5, words: "five" });
     expect(apps).toHaveLength(REPRINTED_APPS.count);
     expect(REPRINTED_APPS.count).toBeLessThan(ROSTER_APPS.count);
   });
@@ -75,7 +77,141 @@ describe("the jobs", () => {
       "Retrospect's",
       "MegaSquad's",
       "Bragging Rocks'",
+      "Tehon's",
     ]);
+  });
+
+  /* tehon.app runs on Roster though Tehon's app doesn't: its plate is the site's
+     day, in the site's own faces, under the site's own seal and host. On main
+     there's no such job and this fails. */
+  it("reprints Tehon in tehon.app's tokens, faces, seal and host", () => {
+    const tehon = job("tehon");
+    expect(tehon.tokens).toEqual(copied.jobs.tehon);
+    expect(tehon.tokens["--roster-primary-600"]).toBe("#23604a");
+    expect([tehon.ground, tehon.ink, tehon.card]).toEqual(["#e4ece2", "#1c2620", "#fdfdf8"]);
+    for (const face of [tehon.display, tehon.ui, tehon.mono]) expect(face).toMatch(/^var\(--job-font-biz-udp\), /);
+    expect(tehon.seal).toBe("pressed");
+    expect(tehon.printed).toBeUndefined();
+    const ink = jobInk(tehon, shipped, false);
+    /* Its hover fill, the accent 80% into fg (spec-tehon-site.md 13). */
+    expect(asHex(ink.vars["--roster-primary-700"])).toBe("#225442");
+    expect(readFileSync("src/app/specimens/ink-print.css", "utf8")).toMatch(/\[data-job="tehon"\] \{\n {2}--shu: #cf3a22;\n\}/);
+    expect(readFileSync("src/app/specimens/job-fonts.ts", "utf8")).toContain('"./fonts/biz-udp-gothic-700.woff2"');
+  });
+
+  /* The page's slug lines come from siteHost. Tehon has no live link, only its site;
+     a sentinel fallback shows the lookup found it, and every other host is its live link's. */
+  it("finds each plate's host, Tehon's from its site link", () => {
+    expect(siteHost("tehon", "NOT FOUND")).toBe("tehon.app");
+    const live = ["game-verdict", "retrospect", "megasquad", "bragging-rocks"];
+    expect(live.map((slug) => siteHost(slug, "NOT FOUND"))).toEqual(
+      live.map((slug) => new URL(getProject(slug)!.links.find((l) => l.kind === "live")!.href).host),
+    );
+    expect(siteHost("no-such-project", "fallback.test")).toBe("fallback.test");
+    expect(readFileSync("src/app/specimens/page.tsx", "utf8")).toContain('tehon: siteHost("tehon", "tehon.app")');
+  });
+
+  it("gives Bragging Rocks' table its current words", () => {
+    expect(job("br").alert.body).toBe("The table closes Sunday at midnight, your time.");
+    expect(JSON.stringify(jobs)).not.toMatch(/change it until the table closes/i);
+  });
+
+  it("shows an app with two looks its day on the light page and its night on the dark one", () => {
+    const megasquad = job("megasquad");
+    expect(lookFor(megasquad, true)).toBe(megasquad);
+    expect([megasquad.ground, megasquad.tokens["--roster-popover-bg"]]).toEqual(["#0c0a09", "#1c1917"]);
+    const day = lookFor(megasquad, false);
+    expect([day.scheme, day.ground, day.ink, day.card]).toEqual(["light", "#fafaf9", "#1c1917", "#ffffff"]);
+    expect(day.tokens["--roster-popover-bg"]).toBe("#ffffff");
+    expect(jobInk(day, shipped, false).dark).toBe(false);
+
+    const tehon = job("tehon");
+    expect(lookFor(tehon, false)).toBe(tehon);
+    const night = lookFor(tehon, true);
+    expect([night.ground, night.ink, night.card]).toEqual(["#15241d", "#eef2ea", "#1f3a2f"]);
+    expect(night.tokens["--roster-primary-600"]).toBe("#ecd68c");
+    expect(night.segments.map(({ color }) => color)).toEqual(["#ecd68c", "#5c8b77", "#355a4a"]);
+    /* tehon.app draws its night with its day classes, so it isn't given Roster's dark ones. */
+    expect(night.scheme).toBe("light");
+
+    for (const shown of [day, night]) {
+      const own = job(shown.id);
+      expect([shown.title, shown.alert, shown.tabs, shown.badges]).toEqual([own.title, own.alert, own.tabs, own.badges]);
+      expect(shown.other).toBeUndefined();
+    }
+  });
+
+  /* tehon.app's night is its day classes on night values, and the dark page fires
+     `dark:` variants anyway, so the ramps turn over as a light app's do. MegaSquad's
+     day is a plain light job on the light page. */
+  it("inks each look by the classes its app draws it with", () => {
+    const night = jobInk(lookFor(job("tehon"), true), shipped, true);
+    expect(night.dark).toBe(true);
+    expect(night.vars["--roster-gray-50"]).toBe(copied.other.tehon["--roster-gray-950"]);
+    /* A turned step's ink is chosen from its mixed value: 900 turns to the night's
+       100, a shade over the board, so chalk; 100 turns to its 900, near chalk, so board. */
+    expect(night.vars["--roster-primary-900-ink"]).toBe("#eef2ea");
+    expect(night.vars["--roster-primary-100-ink"]).toBe("#15241d");
+    expect([night.vars["--job-card"], night.vars["--roster-primary-600"]]).toEqual(["#1f3a2f", "#ecd68c"]);
+
+    const day = jobInk(lookFor(job("megasquad"), false), shipped, false);
+    expect(day.dark).toBe(false);
+    expect(day.vars["--roster-gray-50"]).toBe(shipped["--roster-gray-50"]);
+    expect(day.vars["--job-card"]).toBe("#ffffff");
+  });
+
+  it("reads tehon.app's mixed ramp steps as the browser mixes them", () => {
+    expect(asHex("#23604A")).toBe("#23604a");
+    expect(asHex("color-mix(in srgb, #23604a 8%, #fdfdf8)")).toBe("#ecf0ea");
+    expect(asHex("color-mix(in srgb, #ecd68c 60%, #eef2ea)")).toBe("#ede1b2");
+    expect(asHex("color-mix(in srgb, #15241d 55%, transparent)")).toBeNull();
+  });
+
+  /* spec-tehon-site.md 13, "Every Roster token, both looks": every ramp is Tehon's, so
+     no step of Roster's own blue or cool gray is left, and shu is never a token. */
+  it("gives Tehon's both looks every ramp step, and never shu", () => {
+    const families = ["primary", "gray", "success", "info", "teal", "purple", "error", "amber", "orange"];
+    for (const tokens of [copied.jobs.tehon, copied.other.tehon] as Record<string, string>[]) {
+      for (const family of families)
+        for (const step of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950])
+          if (shipped[`--roster-${family}-${step}`])
+            expect(asHex(tokens[`--roster-${family}-${step}`] ?? ""), `${family}-${step}`).not.toBeNull();
+      expect(Object.values(tokens).join(" ").toLowerCase()).not.toMatch(/#cf3a22|#f4876d/);
+    }
+    expect([copied.jobs.tehon["--roster-white"], copied.other.tehon["--roster-white"]]).toEqual(["#ffffff", "#1b3229"]);
+    expect([copied.jobs.tehon["--roster-gray-50"], copied.other.tehon["--roster-gray-50"]]).toEqual(["#f4f8f2", "#162a21"]);
+  });
+
+  it("keeps a one-look app's look on both pages, with nothing inverted", () => {
+    for (const id of ["site", "shipped", "gv", "retrospect", "br"]) {
+      expect(job(id).other).toBeUndefined();
+      expect(lookFor(job(id), false)).toBe(job(id));
+      expect(lookFor(job(id), true)).toBe(job(id));
+    }
+  });
+
+  it("keeps each two-look app's other look as copied, and tehon.app's night shu", () => {
+    expect(Object.keys(copied.other)).toEqual(["megasquad", "tehon"]);
+    expect(copied.jobs.megasquad["--roster-popover-bg"]).toBe("#1c1917");
+    expect(copied.other.megasquad["--roster-popover-bg"]).toBe("#ffffff");
+    expect(copied.jobs.tehon["--roster-ring-offset"]).toBe("#fdfdf8");
+    expect(copied.other.tehon["--roster-ring-offset"]).toBe("#1f3a2f");
+    expect(readFileSync("src/app/specimens/ink-print.css", "utf8")).toMatch(
+      /\.dark \[data-job="tehon"\],\n\[data-job="tehon"\]\.dark \{\n {2}--shu: #f4876d;\n\}/,
+    );
+  });
+
+  /* spec-tehon-site.md 13: shu is seals, stamps and the teacher's marks only, and
+     Tehon has no slider a learner meets, so its plate shows none. */
+  it("keeps shu off Tehon's bar in both looks, and gives it no slider", () => {
+    const tehon = job("tehon");
+    expect(tehon.segments.map(({ color }) => color)).toEqual(["#23604a", "#9cc4ad", "#d3dfd5"]);
+    for (const look of [tehon, lookFor(tehon, true)]) {
+      expect(look.segments.map(({ color }) => color.toLowerCase())).not.toContain("#cf3a22");
+      expect(look.segments.map(({ color }) => color.toLowerCase())).not.toContain("#f4876d");
+    }
+    expect(tehon.slider).toBeUndefined();
+    expect(jobs.filter(({ slider }) => slider).map(({ id }) => id)).toEqual(["site", "shipped", "gv", "retrospect", "megasquad", "br"]);
   });
 
   it("carries the words Blake ruled on", () => {
@@ -91,6 +227,7 @@ describe("the jobs", () => {
      own starting value draws a thumb at the wrong end. */
   it("gives every slider a value inside its own range", () => {
     for (const { id, slider } of jobs) {
+      if (!slider) continue;
       expect(slider.value, id).toBeGreaterThanOrEqual(slider.min);
       expect(slider.value, id).toBeLessThanOrEqual(slider.max);
     }
@@ -191,9 +328,13 @@ describe("jobInk", () => {
     const light = { ...job("br"), tokens: {}, ink: "#000000", ground: "#ffffff" };
     const { vars } = jobInk(light, { ...ramp("gray"), ...ramp("primary") }, true);
 
-    it("reverses neutrals end to end", () => {
+    it("reverses neutrals end to end, but gives 700 the value of 200", () => {
       expect(vars["--roster-gray-50"]).toBe("#10aaaa");
+      expect(vars["--roster-gray-300"]).toBe("#07aaaa");
       expect(vars["--roster-gray-500"]).toBe("#05aaaa");
+      /* Roster pairs a dark: gray-700 with a day gray-200 or lighter, not the mirror 300. */
+      expect(vars["--roster-gray-700"]).toBe("#02aaaa");
+      expect(vars["--roster-gray-800"]).toBe("#02aaaa");
       expect(vars["--roster-gray-950"]).toBe("#00aaaa");
     });
 
@@ -284,9 +425,10 @@ describe("the sheet", () => {
     expect(legend).not.toMatch(/opacity-\d/);
   });
 
-  it("gives only a printed job its seals", () => {
-    expect(source).toContain("...(job.printed && {");
-    expect(source).toContain("<JobSeal");
+  it("gives only a job with a seal its seals, each its own", () => {
+    expect(source).toContain("...(job.seal && {");
+    expect(source).toMatch(/job\.seal === "carved" \? \(\s*<JobSeal[\s\S]*?\) : \(\s*<PressedSeal/);
+    expect(jobs.filter(({ seal }) => seal).map(({ id, seal }) => `${id} ${seal}`)).toEqual(["br carved", "tehon pressed"]);
   });
 
   it("stays out of every other route", () => {

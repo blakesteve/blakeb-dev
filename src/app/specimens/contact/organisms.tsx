@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type AnchorHTMLAttributes } from "react";
 import {
   ActionBar,
   Button,
@@ -64,13 +64,58 @@ function CountdownFrame() {
   }, []);
 
   return (
-    <div ref={box}>
+    <div ref={box} className="w-full">
       <Countdown
         targetDate={running ? target : DONE}
         title="Press check"
         completionText="Point here to start the clock"
       />
     </div>
+  );
+}
+
+/* The Navbar is a specimen, not this site's nav, so its links (the brand,
+   the bar's and the menu's, which all come through `routerElement`) move the
+   active mark rather than leaving the page. */
+const NavJump = createContext<(path: string) => void>(() => {});
+
+function SpecimenNavLink({ to, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { to?: string }) {
+  const jump = useContext(NavJump);
+  return (
+    <a
+      {...rest}
+      onClick={(event) => {
+        onClick?.(event);
+        event.preventDefault();
+        jump(rest.href ?? to ?? "/");
+      }}
+    />
+  );
+}
+
+/* No Log In: this site has no sign-in, and the bar is drawn in a box a third
+   of a page wide, where it crowded the links into the brand. The brand stays on
+   one line, with the room Roster's bar leaves only when it has a page's width. */
+function NavbarFrame() {
+  const [at, setAt] = useState("/work");
+  return (
+    <NavJump.Provider value={setAt}>
+      <div className="cs-nav w-full">
+        <Navbar
+          logoSrc={LOGO}
+          brandName="Blake Ball"
+          brandElement={<span className="mr-6 text-xl font-bold tracking-tight whitespace-nowrap">Blake Ball</span>}
+          items={[
+            { label: "Work", path: "/work" },
+            { label: "Writing", path: "/writing" },
+          ]}
+          activePath={at}
+          routerElement={SpecimenNavLink}
+          actions={<></>}
+          themeMode="auto"
+        />
+      </div>
+    </NavJump.Provider>
   );
 }
 
@@ -195,22 +240,7 @@ export const ORGANISMS = {
     ),
   },
   ModerationQueue: { C: ModerationQueueFrame },
-  Navbar: {
-    C: () => (
-      <div className="cs-nav">
-        <Navbar
-          logoSrc={LOGO}
-          brandName="Blake Ball"
-          items={[
-            { label: "Work", path: "/work" },
-            { label: "Writing", path: "/writing" },
-          ]}
-          activePath="/work"
-          themeMode="auto"
-        />
-      </div>
-    ),
-  },
+  Navbar: { C: NavbarFrame },
   Sheet: {
     C: () => (
       <Opener label="Open the sheet">
