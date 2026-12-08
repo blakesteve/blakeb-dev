@@ -765,7 +765,7 @@ export const caseStudies: Record<string, CaseStudy> = {
               label: "Tests",
               source: `live · roster @ ${meta.version}`,
             }
-          : { value: "3,538", label: "Tests", source: "roster @ 5.29.0" })(
+          : { value: "3,555", label: "Tests", source: "roster @ 5.30.0" })(
         getRosterMeta(),
       ),
       { value: String(ROSTER_APPS.count), label: "Apps consuming it", source: "including this one" },
