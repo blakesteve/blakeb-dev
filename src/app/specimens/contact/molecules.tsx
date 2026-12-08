@@ -161,7 +161,7 @@ function TabsStrip({ variant, liquidStyle, label }: { variant?: string; liquidSt
   );
 }
 
-/* Both variants, since the liquid one is what LiquidTabs' cross points to. */
+/* Both variants, since the liquid one is what LiquidTabs' stamp points to. */
 function TabsFrame() {
   return (
     <div className="cs-col w-full">
@@ -246,7 +246,9 @@ export const MOLECULES = {
     C: () => (
       <CallToAction variant="primary" title="Take the proof home" description="Every part is on npm." className="w-full" />
     ),
-    bench: (p) => <CallToAction title="Take the proof home" description="Every part is on npm." {...as(p)} />,
+    bench: (p) => (
+      <CallToAction title="Take the proof home" description="Every part is on npm." {...as(p)} className="w-full" />
+    ),
   },
   Carousel: {
     C: () => (

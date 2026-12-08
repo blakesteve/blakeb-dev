@@ -122,22 +122,27 @@ export function Live({
   return null;
 }
 
+/* The proof room's rubber stamp, on a deprecated frame and in its loupe. On
+   the sheet the caption's name already says it, so there it's hidden; the
+   loupe's stamp is read. */
+export function DeprecatedStamp({ grease, read = false }: { grease: Grease; read?: boolean }) {
+  return (
+    <span className="cs-stamp" aria-hidden={read ? undefined : "true"}>
+      <span className="cs-stamp-word">Deprecated</span>
+      {read && <span className="sr-only">, </span>}
+      <span className="cs-stamp-use">{greaseNote(grease)}</span>
+    </span>
+  );
+}
+
+/* New work gets a grease-pencil circle; deprecated work gets the stamp in the
+   corner, so the specimen stays readable under it. */
 function GreaseMark({ grease }: { grease: Grease }) {
+  if (grease.kind === "deprecated") return <DeprecatedStamp grease={grease} />;
   return (
     <>
-      <svg
-        className={grease.kind === "new" ? "cs-grease" : "cs-grease cs-grease-x"}
-        viewBox="0 0 300 200"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d={
-            grease.kind === "new"
-              ? "M58 40C110 8 214 6 262 44c34 28 28 92-12 120-46 30-140 34-196 8C8 148 8 72 58 40c26-16 52-22 84-26"
-              : "M22 18 278 182M280 20 20 180"
-          }
-        />
+      <svg className="cs-grease" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M58 40C110 8 214 6 262 44c34 28 28 92-12 120-46 30-140 34-196 8C8 148 8 72 58 40c26-16 52-22 84-26" />
       </svg>
       <span className="cs-grease-note" aria-hidden="true">
         {greaseNote(grease)}

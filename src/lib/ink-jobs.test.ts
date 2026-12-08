@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { REPRINTED_APPS, buildJobs } from "@/content/jobs";
 import copied from "@/content/job-tokens.json";
-import { jobInk, lookFor } from "./ink-jobs";
+import { asHex, jobInk, lookFor } from "./ink-jobs";
 import { getProject, siteHost } from "./projects";
 import { ROSTER_APPS, getRosterShippedTokens } from "./roster";
 
@@ -93,7 +93,8 @@ describe("the jobs", () => {
     expect(tehon.seal).toBe("pressed");
     expect(tehon.printed).toBeUndefined();
     const ink = jobInk(tehon, shipped, false);
-    expect(ink.vars["--roster-primary-700"]).toBe("#23604a");
+    /* Its hover fill, the accent 80% into fg (spec-tehon-site.md 13). */
+    expect(asHex(ink.vars["--roster-primary-700"])).toBe("#225442");
     expect(readFileSync("src/app/specimens/ink-print.css", "utf8")).toMatch(/\[data-job="tehon"\] \{\n {2}--shu: #cf3a22;\n\}/);
     expect(readFileSync("src/app/specimens/job-fonts.ts", "utf8")).toContain('"./fonts/biz-udp-gothic-700.woff2"');
   });
@@ -146,13 +147,39 @@ describe("the jobs", () => {
   it("inks each look by the classes its app draws it with", () => {
     const night = jobInk(lookFor(job("tehon"), true), shipped, true);
     expect(night.dark).toBe(true);
-    expect(night.vars["--roster-gray-50"]).toBe(shipped["--roster-gray-950"]);
+    expect(night.vars["--roster-gray-50"]).toBe(copied.other.tehon["--roster-gray-950"]);
+    /* A turned step's ink is chosen from its mixed value: 900 turns to the night's
+       100, a shade over the board, so chalk; 100 turns to its 900, near chalk, so board. */
+    expect(night.vars["--roster-primary-900-ink"]).toBe("#eef2ea");
+    expect(night.vars["--roster-primary-100-ink"]).toBe("#15241d");
     expect([night.vars["--job-card"], night.vars["--roster-primary-600"]]).toEqual(["#1f3a2f", "#ecd68c"]);
 
     const day = jobInk(lookFor(job("megasquad"), false), shipped, false);
     expect(day.dark).toBe(false);
     expect(day.vars["--roster-gray-50"]).toBe(shipped["--roster-gray-50"]);
     expect(day.vars["--job-card"]).toBe("#ffffff");
+  });
+
+  it("reads tehon.app's mixed ramp steps as the browser mixes them", () => {
+    expect(asHex("#23604A")).toBe("#23604a");
+    expect(asHex("color-mix(in srgb, #23604a 8%, #fdfdf8)")).toBe("#ecf0ea");
+    expect(asHex("color-mix(in srgb, #ecd68c 60%, #eef2ea)")).toBe("#ede1b2");
+    expect(asHex("color-mix(in srgb, #15241d 55%, transparent)")).toBeNull();
+  });
+
+  /* spec-tehon-site.md 13, "Every Roster token, both looks": every ramp is Tehon's, so
+     no step of Roster's own blue or cool gray is left, and shu is never a token. */
+  it("gives Tehon's both looks every ramp step, and never shu", () => {
+    const families = ["primary", "gray", "success", "info", "teal", "purple", "error", "amber", "orange"];
+    for (const tokens of [copied.jobs.tehon, copied.other.tehon] as Record<string, string>[]) {
+      for (const family of families)
+        for (const step of [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950])
+          if (shipped[`--roster-${family}-${step}`])
+            expect(asHex(tokens[`--roster-${family}-${step}`] ?? ""), `${family}-${step}`).not.toBeNull();
+      expect(Object.values(tokens).join(" ").toLowerCase()).not.toMatch(/#cf3a22|#f4876d/);
+    }
+    expect([copied.jobs.tehon["--roster-white"], copied.other.tehon["--roster-white"]]).toEqual(["#ffffff", "#1b3229"]);
+    expect([copied.jobs.tehon["--roster-gray-50"], copied.other.tehon["--roster-gray-50"]]).toEqual(["#f4f8f2", "#162a21"]);
   });
 
   it("keeps a one-look app's look on both pages, with nothing inverted", () => {
@@ -301,9 +328,13 @@ describe("jobInk", () => {
     const light = { ...job("br"), tokens: {}, ink: "#000000", ground: "#ffffff" };
     const { vars } = jobInk(light, { ...ramp("gray"), ...ramp("primary") }, true);
 
-    it("reverses neutrals end to end", () => {
+    it("reverses neutrals end to end, but gives 700 the value of 200", () => {
       expect(vars["--roster-gray-50"]).toBe("#10aaaa");
+      expect(vars["--roster-gray-300"]).toBe("#07aaaa");
       expect(vars["--roster-gray-500"]).toBe("#05aaaa");
+      /* Roster pairs a dark: gray-700 with a day gray-200 or lighter, not the mirror 300. */
+      expect(vars["--roster-gray-700"]).toBe("#02aaaa");
+      expect(vars["--roster-gray-800"]).toBe("#02aaaa");
       expect(vars["--roster-gray-950"]).toBe("#00aaaa");
     });
 

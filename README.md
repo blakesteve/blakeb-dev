@@ -499,6 +499,11 @@ to hold for that to be true:
   takes `.dark` too and the ramps reverse, so those variants land on the values the
   app's day classes read. That's a light app, and tehon.app's night, which points its
   day classes at night values and never sets `.dark`. The look itself doesn't turn.
+  Neutral 700 takes 200's value rather than the mirror 300: on the sheet's pieces
+  (Card, Select, Switch, Badge, Accordion), Roster pairs a `dark:` gray-700 with a
+  day gray-200 or lighter, and 300 put chalk on a mid-green row in Tehon's open
+  `Select`. Pullquote and EmptyState pair theirs with 300, so a turned border would
+  go faint if either joined the sheet.
 - **An app with two looks shows the page's.** MegaSquad and Tehon carry a day and a
   night (`other` in `content/jobs.ts`, `lookFor` in `lib/ink-jobs.ts`): the press
   sheet shows each one's day and the blueline its night. Game Verdict and Retrospect
@@ -569,7 +574,9 @@ frames are written by hand in `app/specimens/contact/`:
 - `grease.ts` is the grease pencil's record: the newest release that added a
   component, and what's deprecated. Roster publishes no per-component "since",
   and a comment in its source is no record. `grease.test.ts` fails when the
-  library's count moves, so the circles move with the next addition.
+  library's count moves, so the circles move with the next addition. Circles
+  show only while the installed Roster is on that release's minor line, so a
+  sheet on 5.30.0 doesn't circle 5.18.0's additions as new.
 
 The tall frames keep their room from the server render on (`size` in the index,
 measured at rest), so a tier landing doesn't push the rows below it. The tiers
@@ -588,7 +595,7 @@ components draw.
 `Toaster` mounts on the first toast, once, for the grid and the loupe both.
 ModerationQueue's one decision empties it, so a reset puts the proof back and
 focuses it. Tabs shows both variants, since the liquid one is what LiquidTabs'
-cross points to.
+stamp points to.
 
 Motion on the sheet is paused until a frame has the pointer or focus (WCAG
 2.2.2), and the loupe runs freely. Countdown ticks on a timer CSS can't pause,
@@ -686,7 +693,7 @@ buys nothing.
 | `lib/storybook.ts` | that the Storybook URL falls back to a real deployment rather than an empty string, which is only observable in a build without `.env.local` |
 | `content/case-study-images.test.ts` | that every image a case study renders is imported from that study's own folder, that no slice is silently skipped, and that each illustrated study renders at least one of its own screenshots |
 | `app/specimens/contact/frames.test.ts` | that the Contact sheet's frames are exactly the installed package's components, each in its tier, with a specimen in its tier's chunk and a bench behind every knob, that a knob's `needs` names a knob and value the frame has and `turnKnob` keeps every pair legal, chains included, that the comparison catches an addition, a removal and a move, and the provenance as Blake confirmed it |
-| `app/specimens/contact/grease.test.ts` | that the grease pencil names only real components, that its record matches the installed library's count, and the marks as literals: circles on 5.18.0's two, a cross on LiquidTabs, and that the note's font stack ends on this site's face, never Comic Sans or a generic `cursive` |
+| `app/specimens/contact/grease.test.ts` | that the grease pencil names only real components, that its record matches the installed library's count, and the marks' data as literals: circles on 5.18.0's two only while on 5.18, LiquidTabs deprecated for Tabs, and that the note's font stack ends on this site's face, never Comic Sans or a generic `cursive` |
 | `app/worlds.test.ts` | the worlds as literals in order, each at 3:1 or more as a mark, Roster's inks at 12:1, the colors that touch told apart in three kinds of vision from the array's own order, the color bar's segments and where it's drawn, the résumé's five, the case study header's small text (a rendered Stat included), and focus and hover on a project, each with its twin |
 | `discord-workflow.test.ts` | `.github/workflows/discord.yml` run rather than read: its real `if:` against each event and its real script in bash, with stand-ins for curl and gh |
 | `app/text-ink.test.ts` | that the spot's, the second's and every world's text ink reads at 4.5:1 or more on each ground it sits on, in both states, with the old values' failures as the twin; that `worldStyle()` and the `.world` rules carry each project's ink to the page in both states; that spot and world text stay on their inks; that a world `RCta` passes its ink; and that the shipped column unsets every ink the site sets |

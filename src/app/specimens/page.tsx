@@ -63,7 +63,7 @@ export default function SpecimensPage() {
       from: meta?.from ?? null,
       knobs: meta?.knobs ?? null,
       needs: meta?.needs ?? null,
-      grease: greaseFor(name),
+      grease: greaseFor(name, version),
       story: storyHref(name, tier),
       known: meta?.t === tier,
       size: meta?.size ?? null,

@@ -238,9 +238,6 @@
   opacity: 0.78;
   vector-effect: non-scaling-stroke;
 }
-.cs-grease-x path {
-  stroke-width: 2.4;
-}
 .cs-grease-note {
   position: absolute;
   right: 8px;
@@ -259,6 +256,45 @@
   stroke: #ffb300;
 }
 .dark .cs-grease-note {
+  color: #ffb300;
+}
+
+/* The deprecated stamp: the proof room's rubber stamp rather than a cross, in
+   the corner so the specimen stays readable. The specimen keeps its color: any
+   desaturation (the browser does it in sRGB) put LiquidTabs' active tab under
+   AA on the blueline, 4.27 for grayscale against 4.72 untouched. */
+.cs-stamp {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 7px 4px;
+  border: 1px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+  transform: rotate(-4deg);
+  pointer-events: none;
+  font-family: var(--font-util);
+  line-height: 1.15;
+  color: #b0122a;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
+.cs-stamp-word {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.cs-stamp-use {
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+}
+.dark .cs-stamp {
   color: #ffb300;
 }
 

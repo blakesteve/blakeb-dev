@@ -9,6 +9,11 @@
  * circles go, so marks can't pile up. `NEWEST.total` is the library's count once
  * that release was out. A bump that adds or drops a component changes the
  * count, and the test fails until this map says which release did it.
+ *
+ * The circles show only while the installed Roster is still on `NEWEST`'s
+ * minor line. Once the site moves past it, "new in 5.18.0" on a 5.30.0 sheet
+ * is old news, so the circles go even if no later release added a component.
+ * The record stays, since the count check still reads it.
  */
 
 export const NEWEST = {
@@ -24,9 +29,13 @@ export const DEPRECATED: Readonly<Record<string, string>> = {
 
 export type Grease = { kind: "new"; version: string } | { kind: "deprecated"; use: string };
 
-export function greaseFor(name: string): Grease | null {
+const minorLine = (version: string) => version.split(".").slice(0, 2).join(".");
+
+/** `installed` is the Roster version the page renders with. */
+export function greaseFor(name: string, installed: string): Grease | null {
   if (name in DEPRECATED) return { kind: "deprecated", use: DEPRECATED[name] };
-  if ((NEWEST.added as readonly string[]).includes(name)) return { kind: "new", version: NEWEST.version };
+  const fresh = minorLine(installed) === minorLine(NEWEST.version);
+  if (fresh && (NEWEST.added as readonly string[]).includes(name)) return { kind: "new", version: NEWEST.version };
   return null;
 }
 

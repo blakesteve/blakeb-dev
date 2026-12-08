@@ -295,7 +295,9 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
           </Stamp>
           <div className="ink-badges">
             <span data-roster="Badge">
-              <Badge variant="primary">{job.badges[0]}</Badge>
+              <Badge variant="primary" fill="soft">
+                {job.badges[0]}
+              </Badge>
             </span>
             <span data-roster="Badge">
               <Badge variant="primary" fill="solid">
@@ -458,14 +460,18 @@ export function InkSwap({
 
   return (
     <div className="ink-swap">
-      {/* Three across from 320px, so at large text a job's name breaks inside its tile. */}
+      {/* Three across from 320px, so at large text a job's name breaks inside its tile.
+          Seven tiles, and no row holds one alone: under md this site's own tile leads
+          the full width with the six apps three and three below it, four and three
+          from md, and all seven in a row from lg. */}
       <Stamp name="RadioTileGroup" className="[overflow-wrap:anywhere]">
         <RadioTileGroup
           label="Pick a job"
           value={picked}
           onChange={reprint}
           options={tiles}
-          columns={{ base: 3, sm: 3, md: 6 }}
+          columns={{ base: 3, sm: 3, md: 4, lg: 7 }}
+          optionsClassName="max-md:[&>:first-child]:col-span-full"
         />
       </Stamp>
 
