@@ -445,15 +445,16 @@ export function buildJobs({ version, components, tiers, tests, hosts }: Live): J
       kicker: "Today's page",
       title: "A page a day",
       lede: "A practice book for writing Japanese by hand. Each day opens on today's page: a few lines to write, box by box, and the teacher's circle on every box you got right.",
-      /* tehon.app's own inks, not Roster's ramp: the site overrides only 600 and 700. */
-      /* Shu is the teacher's circle on tehon.app, so the circled boxes are shu. */
+      /* Circled in accent, Helped in rule, Not yet in line (spec-tehon-site.md 13,
+         "Each piece"). Never shu: the circle is a mark on ink, and a chart counts
+         marks without making one. The legend's words carry the meaning. */
       segments: [
-        { label: "Circled", value: 78, color: "#cf3a22" },
+        { label: "Circled", value: 78, color: "#23604a" },
         { label: "Helped", value: 9, color: "#9cc4ad" },
-        { label: "Not yet", value: 13, color: "#53635a" },
+        { label: "Not yet", value: 13, color: "#d3dfd5" },
       ],
       /* Its night, the blackboard, from the site's night block (spec 17.7): the board as
-         the card, chalk ink, and its red and green chalk in the bar. tehon.app never
+         the card, chalk ink, and yellow and green chalk in the bar. tehon.app never
          sets `.dark`: its day classes point at night values, so it stays "light". */
       other: {
         on: "dark",
@@ -465,9 +466,9 @@ export function buildJobs({ version, components, tiers, tests, hosts }: Live): J
         card: "#1f3a2f",
         rule: "#355a4a",
         segments: [
-          { label: "Circled", value: 78, color: "#f4876d" },
+          { label: "Circled", value: 78, color: "#ecd68c" },
           { label: "Helped", value: 9, color: "#5c8b77" },
-          { label: "Not yet", value: 13, color: "#a9bfb2" },
+          { label: "Not yet", value: 13, color: "#355a4a" },
         ],
       },
       stats: [
@@ -488,7 +489,6 @@ export function buildJobs({ version, components, tiers, tests, hosts }: Live): J
       ],
       input: { label: "Your name on the cover", value: "Mira Vale" },
       select: { label: "Write with", options: ["Pen", "Brush"] },
-      slider: { label: "Pen width", value: 3, min: 1, max: 5, step: 1, decimals: 0, unit: "" },
       toggle: "Show romaji",
       progress: { label: "Today's page", value: 50 },
       accordion: { title: "Your hand", body: "Every page you've written, kept in your own hand." },

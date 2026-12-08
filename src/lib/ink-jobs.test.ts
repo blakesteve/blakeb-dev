@@ -129,7 +129,7 @@ describe("the jobs", () => {
     const night = lookFor(tehon, true);
     expect([night.ground, night.ink, night.card]).toEqual(["#15241d", "#eef2ea", "#1f3a2f"]);
     expect(night.tokens["--roster-primary-600"]).toBe("#ecd68c");
-    expect(night.segments.map(({ color }) => color)).toEqual(["#f4876d", "#5c8b77", "#a9bfb2"]);
+    expect(night.segments.map(({ color }) => color)).toEqual(["#ecd68c", "#5c8b77", "#355a4a"]);
     /* tehon.app draws its night with its day classes, so it isn't given Roster's dark ones. */
     expect(night.scheme).toBe("light");
 
@@ -174,6 +174,19 @@ describe("the jobs", () => {
     );
   });
 
+  /* spec-tehon-site.md 13: shu is seals, stamps and the teacher's marks only, and
+     Tehon has no slider a learner meets, so its plate shows none. */
+  it("keeps shu off Tehon's bar in both looks, and gives it no slider", () => {
+    const tehon = job("tehon");
+    expect(tehon.segments.map(({ color }) => color)).toEqual(["#23604a", "#9cc4ad", "#d3dfd5"]);
+    for (const look of [tehon, lookFor(tehon, true)]) {
+      expect(look.segments.map(({ color }) => color.toLowerCase())).not.toContain("#cf3a22");
+      expect(look.segments.map(({ color }) => color.toLowerCase())).not.toContain("#f4876d");
+    }
+    expect(tehon.slider).toBeUndefined();
+    expect(jobs.filter(({ slider }) => slider).map(({ id }) => id)).toEqual(["site", "shipped", "gv", "retrospect", "megasquad", "br"]);
+  });
+
   it("carries the words Blake ruled on", () => {
     expect(job("gv").select).toEqual({
       label: "How you play it",
@@ -187,6 +200,7 @@ describe("the jobs", () => {
      own starting value draws a thumb at the wrong end. */
   it("gives every slider a value inside its own range", () => {
     for (const { id, slider } of jobs) {
+      if (!slider) continue;
       expect(slider.value, id).toBeGreaterThanOrEqual(slider.min);
       expect(slider.value, id).toBeLessThanOrEqual(slider.max);
     }

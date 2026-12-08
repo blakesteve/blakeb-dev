@@ -52,7 +52,8 @@ export type Job = {
   steps: { title: string; when: string }[];
   input: { label: string; value: string };
   select: { label: string; options: string[] };
-  slider: {
+  /** None for an app with no slider a reader could meet: a plate never makes one up. */
+  slider?: {
     label: string;
     value: number;
     min: number;

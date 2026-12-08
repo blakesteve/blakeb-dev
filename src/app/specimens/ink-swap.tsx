@@ -142,7 +142,8 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
 
   const [tab, setTab] = useState("0");
   const [picked, setPicked] = useState<string | number>(job.select.options[0]);
-  const [level, setLevel] = useState<number | null>(job.slider.value);
+  const slider = job.slider;
+  const [level, setLevel] = useState<number | null>(slider?.value ?? null);
   const [toggled, setToggled] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -254,17 +255,19 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
               size="sm"
             />
           </Stamp>
-          <Stamp name="Slider">
-            <Slider
-              label={job.slider.label}
-              value={level}
-              onChange={setLevel}
-              min={job.slider.min}
-              max={job.slider.max}
-              step={job.slider.step}
-              formatValue={(value) => `${value.toFixed(job.slider.decimals)}${job.slider.unit}`}
-            />
-          </Stamp>
+          {slider && (
+            <Stamp name="Slider">
+              <Slider
+                label={slider.label}
+                value={level}
+                onChange={setLevel}
+                min={slider.min}
+                max={slider.max}
+                step={slider.step}
+                formatValue={(value) => `${value.toFixed(slider.decimals)}${slider.unit}`}
+              />
+            </Stamp>
+          )}
           <Stamp name="Switch">
             <Switch checked={toggled} onChange={setToggled} label={job.toggle} ariaLabel={job.toggle} />
           </Stamp>
