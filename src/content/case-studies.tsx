@@ -748,8 +748,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         /* Matches `git rev-list --count origin/main` after a fetch, which is
            the same count the GitHub API reports and the same thing the live
            path above renders. Not a local working copy, which drifts ahead.
-           Last checked 7 Dec 2026, at 768b861. */
-        value: "444",
+           Last checked 7 Dec 2026, at 6c012e5. */
+        value: "446",
         label: "Commits",
         source: "since Feb 2026",
         commitsFrom: "blakesteve/roster",

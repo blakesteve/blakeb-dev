@@ -13,7 +13,8 @@ export type Job = {
   id: string;
   name: string;
   host: string;
-  /** "page" sets nothing and inherits the page: it's the sheet at rest. */
+  /** Which of Roster's classes the app draws with: its day ones, or `.dark`'s.
+      "page" sets nothing and inherits the page: it's the sheet at rest. */
   scheme: "light" | "dark" | "page";
   /** How the slug line and the tile describe where the tokens came from. */
   source: string;
@@ -65,7 +66,36 @@ export type Job = {
   accordion: { title: string; body: string };
   badges: [string, string, string];
   people: string[];
+  /** The app's other look, for an app with two: shown while the page is in `on`. */
+  other?: Look;
 };
+
+/** What changes between an app's two looks. Every word stays. */
+export type Look = Pick<Job, "scheme" | "tokens" | "ground" | "ink" | "soft" | "card" | "rule" | "segments"> & {
+  on: "light" | "dark";
+};
+
+/**
+ * The job as the page's look shows it: an app with two looks shows its day on the
+ * light page and its night on the dark one. An app with one keeps it on both, and
+ * nothing is inverted to make a look the app doesn't have.
+ */
+export function lookFor(job: Job, pageDark: boolean): Job {
+  const look = job.other;
+  if (!look || look.on !== (pageDark ? "dark" : "light")) return job;
+  return {
+    ...job,
+    scheme: look.scheme,
+    tokens: look.tokens,
+    ground: look.ground,
+    ink: look.ink,
+    soft: look.soft,
+    card: look.card,
+    rule: look.rule,
+    segments: look.segments,
+    other: undefined,
+  };
+}
 
 const FAMILIES = ["gray", "primary", "error", "success", "amber", "info", "teal", "orange", "purple"];
 const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
@@ -90,7 +120,8 @@ function inkOn(fill: string, job: Pick<Job, "ink" | "ground">) {
 }
 
 /**
- * A light job on the blueline. `.dark` on `<html>` can't be undone below it, so
+ * A job drawn by day classes on the blueline: a light app, or tehon.app's night,
+ * which points its day classes at night values. `.dark` on `<html>` can't be undone below it, so
  * `dark:` variants fire in the sheet whatever it sets. Instead the sheet takes
  * `.dark` too and the ramps turn over, so those variants land on light values.
  *

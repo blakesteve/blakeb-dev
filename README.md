@@ -494,9 +494,16 @@ to hold for that to be true:
 - **Semantic tokens re-derive in the sheet.** Roster resolves them at `:root`, so
   overriding a ramp misses them. The sheet sets `data-roster-scope`, and `.dark`
   with it on a dark job, because a scope with no `.dark` resets to light.
-- **A light job on the blueline turns its ramps over.** `.dark` on `<html>` can't
-  be undone below it, so `dark:` variants fire regardless. The sheet takes `.dark`
-  too and the ramps reverse, so those variants land on light values.
+- **A job drawn by day classes turns its ramps over on the blueline.** `.dark` on
+  `<html>` can't be undone below it, so `dark:` variants fire regardless. The sheet
+  takes `.dark` too and the ramps reverse, so those variants land on the values the
+  app's day classes read. That's a light app, and tehon.app's night, which points its
+  day classes at night values and never sets `.dark`. The look itself doesn't turn.
+- **An app with two looks shows the page's.** MegaSquad and Tehon carry a day and a
+  night (`other` in `content/jobs.ts`, `lookFor` in `lib/ink-jobs.ts`): the press
+  sheet shows each one's day and the blueline its night. Game Verdict and Retrospect
+  are dark only and Bragging Rocks light only, and keep their look on both. Nothing
+  is inverted to make a look an app doesn't have.
 - **Popups carry the job.** `Select`, `Dialog` and the rest render at `<body>`, so
   the job is copied onto Headless UI's portal root while the sheet has the pointer
   or focus. That root is an internal, and a test fails if it goes.
@@ -507,8 +514,10 @@ writes `content/job-tokens.json` with the date, and `app/specimens/ink-print.css
 the cut edges, grain and vermilion Bragging Rocks prints its buttons, pills and
 timeline seals with, which that app's generators draw, and the shu Tehon presses its
 seal in. Tehon's tokens are tehon.app's, its site, since Tehon's app is React Native
-and has no Roster; the copier reads the site's day look and skips its night. The
-page prints the date. Re-run
+and has no Roster. For an app with two looks the copier reads both, its job's and the
+`other` in the same file: MegaSquad's root and `.dark`, and tehon.app's root and
+`[data-theme="night"]` (the device's copy of that night, behind a media query, is
+skipped). The page prints the date. Re-run
 it when an app's palette moves, then check contrast again in a browser: 0 pairs under
 AA on every job in the page's light and dark states is a gate, not an aim. Read every
 visible text run on the sheet, each tab, the open accordion, `Select` and `Dialog`, at

@@ -9,3 +9,8 @@
 [data-job="tehon"] {
   --shu: #cf3a22;
 }
+/* The night plate shows only on the dark page, so its shu goes with `.dark`. */
+.dark [data-job="tehon"],
+[data-job="tehon"].dark {
+  --shu: #f4876d;
+}

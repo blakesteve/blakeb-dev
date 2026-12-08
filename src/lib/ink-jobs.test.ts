@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { REPRINTED_APPS, buildJobs } from "@/content/jobs";
 import copied from "@/content/job-tokens.json";
-import { jobInk } from "./ink-jobs";
+import { jobInk, lookFor } from "./ink-jobs";
 import { getProject, siteHost } from "./projects";
 import { ROSTER_APPS, getRosterShippedTokens } from "./roster";
 
@@ -113,6 +113,65 @@ describe("the jobs", () => {
   it("gives Bragging Rocks' table its current words", () => {
     expect(job("br").alert.body).toBe("The table closes Sunday at midnight, your time.");
     expect(JSON.stringify(jobs)).not.toMatch(/change it until the table closes/i);
+  });
+
+  it("shows an app with two looks its day on the light page and its night on the dark one", () => {
+    const megasquad = job("megasquad");
+    expect(lookFor(megasquad, true)).toBe(megasquad);
+    expect([megasquad.ground, megasquad.tokens["--roster-popover-bg"]]).toEqual(["#0c0a09", "#1c1917"]);
+    const day = lookFor(megasquad, false);
+    expect([day.scheme, day.ground, day.ink, day.card]).toEqual(["light", "#fafaf9", "#1c1917", "#ffffff"]);
+    expect(day.tokens["--roster-popover-bg"]).toBe("#ffffff");
+    expect(jobInk(day, shipped, false).dark).toBe(false);
+
+    const tehon = job("tehon");
+    expect(lookFor(tehon, false)).toBe(tehon);
+    const night = lookFor(tehon, true);
+    expect([night.ground, night.ink, night.card]).toEqual(["#15241d", "#eef2ea", "#1f3a2f"]);
+    expect(night.tokens["--roster-primary-600"]).toBe("#ecd68c");
+    expect(night.segments.map(({ color }) => color)).toEqual(["#f4876d", "#5c8b77", "#a9bfb2"]);
+    /* tehon.app draws its night with its day classes, so it isn't given Roster's dark ones. */
+    expect(night.scheme).toBe("light");
+
+    for (const shown of [day, night]) {
+      const own = job(shown.id);
+      expect([shown.title, shown.alert, shown.tabs, shown.badges]).toEqual([own.title, own.alert, own.tabs, own.badges]);
+      expect(shown.other).toBeUndefined();
+    }
+  });
+
+  /* tehon.app's night is its day classes on night values, and the dark page fires
+     `dark:` variants anyway, so the ramps turn over as a light app's do. MegaSquad's
+     day is a plain light job on the light page. */
+  it("inks each look by the classes its app draws it with", () => {
+    const night = jobInk(lookFor(job("tehon"), true), shipped, true);
+    expect(night.dark).toBe(true);
+    expect(night.vars["--roster-gray-50"]).toBe(shipped["--roster-gray-950"]);
+    expect([night.vars["--job-card"], night.vars["--roster-primary-600"]]).toEqual(["#1f3a2f", "#ecd68c"]);
+
+    const day = jobInk(lookFor(job("megasquad"), false), shipped, false);
+    expect(day.dark).toBe(false);
+    expect(day.vars["--roster-gray-50"]).toBe(shipped["--roster-gray-50"]);
+    expect(day.vars["--job-card"]).toBe("#ffffff");
+  });
+
+  it("keeps a one-look app's look on both pages, with nothing inverted", () => {
+    for (const id of ["site", "shipped", "gv", "retrospect", "br"]) {
+      expect(job(id).other).toBeUndefined();
+      expect(lookFor(job(id), false)).toBe(job(id));
+      expect(lookFor(job(id), true)).toBe(job(id));
+    }
+  });
+
+  it("keeps each two-look app's other look as copied, and tehon.app's night shu", () => {
+    expect(Object.keys(copied.other)).toEqual(["megasquad", "tehon"]);
+    expect(copied.jobs.megasquad["--roster-popover-bg"]).toBe("#1c1917");
+    expect(copied.other.megasquad["--roster-popover-bg"]).toBe("#ffffff");
+    expect(copied.jobs.tehon["--roster-ring-offset"]).toBe("#fdfdf8");
+    expect(copied.other.tehon["--roster-ring-offset"]).toBe("#1f3a2f");
+    expect(readFileSync("src/app/specimens/ink-print.css", "utf8")).toMatch(
+      /\.dark \[data-job="tehon"\],\n\[data-job="tehon"\]\.dark \{\n {2}--shu: #f4876d;\n\}/,
+    );
   });
 
   it("carries the words Blake ruled on", () => {

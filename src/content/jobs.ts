@@ -7,7 +7,9 @@ import copied from "./job-tokens.json";
  *
  * Tokens come from `job-tokens.json`, which `scripts/copy-job-tokens.mjs` writes.
  * The surfaces are mapped by hand from each app's CSS, because not all of them are
- * `--roster-*` tokens. Every figure on a reprint is a sample, and the page says so.
+ * `--roster-*` tokens. MegaSquad and Tehon have a day and a night, and carry both
+ * (`other`): the plate shows the one that matches the page's look. Every figure on
+ * a reprint is a sample, and the page says so.
  * BB's Grove is left out on purpose: a memorial isn't a demo reel. inner-squad is
  * internal. Tehon's app is React Native and has no Roster, but its site, tehon.app,
  * runs on it, so Tehon's job is the site's tokens and faces.
@@ -44,6 +46,7 @@ type Live = {
 
 export function buildJobs({ version, components, tiers, tests, hosts }: Live): Job[] {
   const { gv, retrospect, megasquad, br, tehon } = copied.jobs;
+  const other = copied.other;
   const tierBar = (colors: [string, string, string]) =>
     (["atoms", "molecules", "organisms"] as const).map((tier, at) => ({
       label: `${tier[0].toUpperCase()}${tier.slice(1)}`,
@@ -305,6 +308,24 @@ export function buildJobs({ version, components, tiers, tests, hosts }: Live): J
         { label: "Incorrect", value: 31, color: "var(--roster-error-500)" },
         { label: "Pending", value: 8, color: "var(--roster-gray-400)" },
       ],
+      /* Its light look, with Dark Mode off: the body's gray-50 and gray-900, the
+         muted text's gray-600, its white card surface and gray-200 where the dark
+         look has gray-800. Its grays are Roster's, stone. */
+      other: {
+        on: "light",
+        scheme: "light",
+        tokens: { ...other.megasquad, "--roster-card-bg": "#ffffff", "--roster-card-border": "#e7e5e4" },
+        ground: "#fafaf9",
+        ink: "#1c1917",
+        soft: "#57534e",
+        card: "#ffffff",
+        rule: "#e7e5e4",
+        segments: [
+          { label: "Correct", value: 61, color: "var(--roster-primary-500)" },
+          { label: "Incorrect", value: 31, color: "var(--roster-error-500)" },
+          { label: "Pending", value: 8, color: "var(--roster-gray-400)" },
+        ],
+      },
       stats: [
         { value: "61%", label: "Correct" },
         { value: "3rd", label: "Of 14" },
@@ -431,6 +452,24 @@ export function buildJobs({ version, components, tiers, tests, hosts }: Live): J
         { label: "Helped", value: 9, color: "#9cc4ad" },
         { label: "Not yet", value: 13, color: "#53635a" },
       ],
+      /* Its night, the blackboard, from the site's night block (spec 17.7): the board as
+         the card, chalk ink, and its red and green chalk in the bar. tehon.app never
+         sets `.dark`: its day classes point at night values, so it stays "light". */
+      other: {
+        on: "dark",
+        scheme: "light",
+        tokens: other.tehon,
+        ground: "#15241d",
+        ink: "#eef2ea",
+        soft: "#a9bfb2",
+        card: "#1f3a2f",
+        rule: "#355a4a",
+        segments: [
+          { label: "Circled", value: 78, color: "#f4876d" },
+          { label: "Helped", value: 9, color: "#5c8b77" },
+          { label: "Not yet", value: 13, color: "#a9bfb2" },
+        ],
+      },
       stats: [
         { value: "No. 37", label: "Page" },
         { value: "4", label: "Lines today" },

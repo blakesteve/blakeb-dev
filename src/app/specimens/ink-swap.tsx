@@ -30,7 +30,7 @@ import {
   Timeline,
 } from "@blakesteve/roster";
 import { RegistrationMark } from "@/components/registration-mark";
-import { jobInk, type Job, type JobInk } from "@/lib/ink-jobs";
+import { jobInk, lookFor, type Job, type JobInk } from "@/lib/ink-jobs";
 import { RButton, REyebrow, RStat } from "@/lib/roster-ui";
 import { PORTAL_ROOT } from "@/lib/xray-scan";
 import { JobSeal, PressedSeal } from "./job-seal";
@@ -354,7 +354,7 @@ function JobSheet({ job, ink, fonts }: { job: Job; ink: JobInk; fonts: string })
  * they mount.
  */
 export function InkSwap({
-  jobs,
+  jobs: given,
   shipped,
   fonts,
 }: {
@@ -363,6 +363,8 @@ export function InkSwap({
   fonts: string;
 }) {
   const pageDark = useSyncExternalStore(subscribeToPage, isPageDark, () => false);
+  /* MegaSquad's and Tehon's plates, and their tiles, show the look the page is in. */
+  const jobs = useMemo(() => given.map((job) => lookFor(job, pageDark)), [given, pageDark]);
   const [id, setId] = useState(jobs[0].id);
   /* The tile moves at once and the sheet a frame later, inside the transition. The
      tiles compare a key press against their own value, so a stale one loses it. */
@@ -424,25 +426,32 @@ export function InkSwap({
     [jobs],
   );
 
-  const tiles = jobs.map((candidate) => ({
-    value: candidate.id,
-    label: candidate.name,
-    description: candidate.source.split(" · ")[0],
-    picture: (
-      <span className="ink-tile" aria-hidden="true">
-        <i style={{ background: candidate.scheme === "page" ? "var(--paper)" : candidate.ground }} />
-        <i
-          style={{
-            background:
-              candidate.scheme === "page"
-                ? "var(--roster-primary-500)"
-                : (candidate.tokens["--roster-primary-500"] ?? shipped["--roster-primary-500"]),
-          }}
-        />
-        <i style={{ background: candidate.scheme === "page" ? "var(--ink)" : candidate.ink }} />
-      </span>
-    ),
-  }));
+  /* A tile's three swatches, its ground, primary and ink. Both looks go in the
+     markup and the page's class picks one, so a dark visitor's first paint, before
+     the page's look is read, shows the night too. */
+  const swatches = (candidate: Job) =>
+    candidate.scheme === "page"
+      ? ["var(--paper)", "var(--roster-primary-500)", "var(--ink)"]
+      : [
+          candidate.ground,
+          candidate.tokens["--roster-primary-500"] ?? shipped["--roster-primary-500"],
+          candidate.ink,
+        ];
+  const tiles = given.map((candidate) => {
+    const [day, night] = [swatches(lookFor(candidate, false)), swatches(lookFor(candidate, true))];
+    return {
+      value: candidate.id,
+      label: candidate.name,
+      description: candidate.source.split(" · ")[0],
+      picture: (
+        <span className="ink-tile" aria-hidden="true">
+          {day.map((color, at) => (
+            <i key={at} style={{ "--swatch-day": color, "--swatch-night": night[at] } as React.CSSProperties} />
+          ))}
+        </span>
+      ),
+    };
+  });
 
   return (
     <div className="ink-swap">
