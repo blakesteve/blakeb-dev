@@ -101,9 +101,10 @@ export function getRosterComponentCount(): number {
  * tests never leave that repo, and a static count on this page drifted two
  * minor versions behind while sitting next to a live one.
  *
- * Roster now writes `dist/meta.json` from a real `vitest run` in
- * `prepublishOnly`. A static count of `it(` would not do, because `it.each`
- * expands at runtime.
+ * Roster writes `dist/meta.json` at `prepack`, counting the suite with
+ * `vitest list`, which collects every test and runs none (since 5.31.0; a
+ * whole `vitest run` before that). A static count of `it(` would not do,
+ * because `it.each` expands at collection.
  *
  * Returns `null` rather than throwing when the file is absent, which is the
  * opposite of `getRosterComponents`. Zero components means something broke;
