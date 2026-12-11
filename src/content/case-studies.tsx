@@ -305,8 +305,8 @@ export const caseStudies: Record<string, CaseStudy> = {
          is private, so there is nothing for the GitHub reader to reach, which
          makes it the only number on this card that can go stale silently. */
       /* `git rev-list --count origin/main` after a fetch: main is dev plus its
-         release merges. 3cc82bf, 5 Dec 2026. */
-      { value: "1,307", label: "Commits", source: "Dec 2026 snapshot · main · private repo" },
+         release merges. ac9a101, 10 Dec 2026. */
+      { value: "1,324", label: "Commits", source: "Dec 2026 snapshot · main · private repo" },
       { value: "50 KB", label: "Per browse page", source: "was 1.8 MB" },
     ],
     stack: [
@@ -748,14 +748,14 @@ export const caseStudies: Record<string, CaseStudy> = {
         /* Matches `git rev-list --count origin/main` after a fetch, which is
            the same count the GitHub API reports and the same thing the live
            path above renders. Not a local working copy, which drifts ahead.
-           Last checked 7 Dec 2026, at 6c012e5. */
-        value: "446",
+           Last checked 10 Dec 2026, at 92a786a. */
+        value: "450",
         label: "Commits",
         source: "since Feb 2026",
         commitsFrom: "blakesteve/roster",
       },
       /* Live once the installed Roster carries `dist/meta.json`, which it
-         writes from a real `vitest run` at publish. The literal below is the
+         writes at publish by counting the suite with `vitest list`. The literal below is the
          fallback for a version published before that existed, and it is dated
          so a stale number cannot pass itself off as a live one. */
       ((meta) =>
@@ -765,7 +765,7 @@ export const caseStudies: Record<string, CaseStudy> = {
               label: "Tests",
               source: `live · roster @ ${meta.version}`,
             }
-          : { value: "3,555", label: "Tests", source: "roster @ 5.30.0" })(
+          : { value: "3,574", label: "Tests", source: "roster @ 5.31.0" })(
         getRosterMeta(),
       ),
       { value: String(ROSTER_APPS.count), label: "Apps consuming it", source: "including this one" },
@@ -1840,7 +1840,7 @@ export const caseStudies: Record<string, CaseStudy> = {
          measurement, so the study doesn't print it. */
       { value: "120 fps", label: "Ink on a 120 Hz phone", source: "Pixel 9 Pro, 120 Hz" },
       { value: "25 ms", label: "Opening a year's notebook", source: "Pixel, cold, median; was 495" },
-      { value: "3,332", label: "Tests", source: "CI at f0b1f76, Dec 2026 snapshot" },
+      { value: "3,351", label: "Tests", source: "CI at b94295b, Dec 2026 snapshot" },
       { value: "12 of 12", label: "Build steps done", source: "Dec 2026 snapshot" },
     ],
     stack: [

@@ -224,8 +224,8 @@ export const projects: Project[] = [
     world: { press: "#23604a", blueline: "#5c8b77", pressInk: "#23604a", bluelineInk: "#93bba8" },
     props: [
       { label: "Stack", value: "Expo 58 · React Native · Skia" },
-      /* Jest's total in CI at f0b1f76, 7 Dec 2026; the steps are ROADMAP's index there. */
-      { label: "Scale", value: "3,332 tests · 12 of 12 steps", accent: true },
+      /* Jest's total in CI at b94295b, 10 Dec 2026; the steps are ROADMAP's index there. */
+      { label: "Scale", value: "3,351 tests · 12 of 12 steps", accent: true },
       { label: "Note", value: "Collects nothing, sends nothing" },
     ],
   },

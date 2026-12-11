@@ -244,6 +244,15 @@ There is no reading-time estimate. The body is JSX rather than text, so it would
 have to be typed by hand, and a hand-typed "4 min read" is exactly the kind of
 number this site refuses to print.
 
+A figure that renders one of Roster's client components wraps it in its own
+file, not `lib/roster-ui.tsx`. Every page imports that module, and a client
+component rendered from there anywhere is a client reference on every route: Disclosure there,
+for the figure in "The box fit. What was in it didn't.", put 12,474 bytes on
+each page's first load. In its own file it lands on `/writing/[slug]` and on
+`/writing`, which imports every post to list them, and nowhere else. That left
+`/writing` 3,043 bytes under its cap on 10 Dec 2026, so the next post with a
+client figure moves the index's budget too, or splits the list from the bodies.
+
 Hand-authored data that routing depends on gets checked rather than trusted: a
 duplicated slug or a date typed `2026-8-14` fails quietly as a 404 or a
 malformed byline, so `posts.test.ts` asserts the invariants the type system

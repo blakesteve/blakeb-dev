@@ -5,6 +5,7 @@ import { SPECIMENS_PAGE } from "@/lib/nav";
 import { Dek } from "@/components/dek";
 import { Shot } from "@/components/shot";
 import { FocusRingDemo } from "@/components/focus-ring-demo";
+import { DisclosureTitleDemo } from "@/components/disclosure-title-demo";
 import { Clip } from "@/components/clip";
 import gvEgressJune from "@/images/game-verdict/gameverdict-egress-june-2026.png";
 import gvEgressAugust from "@/images/game-verdict/gameverdict-egress-august-2026.png";
@@ -1618,6 +1619,206 @@ team-name field          177px     229px
         <P>
           Most of your answers will probably come back no. The sky on the night
           you first heard your favorite song is still worth the look.
+        </P>
+      </>
+    ),
+  },
+  {
+    slug: "the-box-fit-what-was-in-it-didnt",
+    title: "The box fit. What was in it didn’t.",
+    dek: "A one-class fix in Roster came with a check proven to catch the bug. It passed on a Mac, failed on Linux by what looked like rounding, and was measuring the wrong thing.",
+    date: "2026-12-10",
+    tags: ["Testing", "CSS", "Design systems"],
+    body: (
+      <>
+        <P>
+          Roster&rsquo;s <RInlineCode>Disclosure</RInlineCode> is a button that
+          opens a panel: a title on the left, a chevron on the right. Version
+          5.31.0 changed one class on it, so a long title shrinks to fit its
+          row instead of shoving the chevron out of the button.
+        </P>
+        <P>
+          The change shipped with a check written to prove it, and the check
+          was proven too: run against the old code, it failed, the way it
+          should. It still let through the regression it was written to catch,
+          everywhere but one browser on one platform. This is how.
+        </P>
+
+        <H
+          eyebrow="The fix"
+          dek="A title in a narrow row kept its full width and pushed the arrow at the end of the button out of the button. One class let the title shrink instead."
+        >
+          One class on the title
+        </H>
+        <P>
+          The title and the chevron share a flex row. A flex item won&rsquo;t
+          shrink below the width of its content unless it&rsquo;s told it can,
+          so a long title kept its full width, ran under the chevron and pushed
+          it past the edge of the button. Roster&rsquo;s release notes measure
+          it at 10.7px past, at 320px wide.
+        </P>
+        <Code>{`<span className="rst:min-w-0 rst:flex-1 rst:text-left rst:text-inherit">{title}</span>`}</Code>
+        <P>
+          <RInlineCode>min-w-0</RInlineCode> lets the title shrink to the row.
+          A title that truncates now ends before the chevron, and a title that
+          fits stays exactly where it was.
+        </P>
+
+        <H
+          eyebrow="The twin"
+          dek="Roster’s fixes for layout that breaks on small screens ship with a check, and that check is also run against the old code, where it has to fail. A check that passes either way can’t see the bug."
+        >
+          A check that has to fail first
+        </H>
+        <P>
+          Each of Roster&rsquo;s reflow fixes, for layout that breaks at narrow
+          widths or large text, carries a twin: the same check, run again
+          with the old CSS put back by a stylesheet. The check must pass on the
+          fix and fail on its twin. One that passes both ways is measuring
+          something the bug doesn&rsquo;t touch, and the twin is how that shows.
+        </P>
+        <P>
+          Disclosure got two. The first sets a long name that truncates, with
+          a record after it, at 320px and 200% text and at 375px and 100%, and
+          asks whether the title ends before the chevron with nothing scrolling
+          sideways. The second renders every Disclosure story at ten sizes, 320
+          to 1,280px wide at 100% and 200% text. Wherever the old title fit, it
+          compares every box and every line of words between old and new, to
+          0.05px, and nothing may move. Where the old title didn&rsquo;t fit
+          there was nothing to compare, and on a Mac that was one story at
+          100% text: Outline, at 320px. The check pinned it as the known
+          misfit.
+        </P>
+        <P>
+          Both passed on a Mac, and both twins failed. By the standard the
+          checks were written to, the fix was proven.
+        </P>
+
+        <H
+          eyebrow="The disagreement"
+          dek="On the Linux machines that run the tests online, one example moved 14 pixels in a place where the old title had fit with room to spare. It looked like a measuring glitch. It wasn’t."
+        >
+          Fourteen pixels where nothing should move
+        </H>
+        <P>
+          The same checks run in CI on Linux, whose fonts set the same words a
+          little narrower, and both failed there. The first was a small thing:
+          the old page scrolled sideways at one of its two sizes, not both, and
+          its twin was loosened to say so. The second mattered. In Chromium,
+          Outline&rsquo;s old title fit at 320px, where on a Mac it hadn&rsquo;t,
+          so the pinned misfit was missing. With the pin taken out, the story
+          was compared like any other, and something in it moved.
+        </P>
+        <P>
+          Fit by how much? The check allowed 0.05px of slack, so the first
+          reading was a rounding edge. An old title over by less than that
+          would count as fitting, and the fix would then move it, correctly.
+          The slack came out, and the log was made to print the figure. The
+          next run printed it:
+        </P>
+        <Code>{`320 100% Outline (moved 14.110000000000014px; main's -2.89px over)`}</Code>
+        <P>
+          The old title hadn&rsquo;t been over at all. By the check&rsquo;s
+          measure it fit with 2.89px to spare, and the fix still moved
+          something in it by 14.11px. No rounding does that.
+        </P>
+
+        <H
+          eyebrow="The measure"
+          dek="The check measured the box around the title, not what the title showed. The box shrank. A label inside it couldn’t, so it slid under the arrow, and the check passed."
+        >
+          What the box hid
+        </H>
+        <P>
+          Outline&rsquo;s title isn&rsquo;t plain text. It&rsquo;s a name and a{" "}
+          <RInlineCode>Badge</RInlineCode> side by side, and neither can get
+          narrower than its content. Through 5.30.0, that title held its width
+          and pushed the chevron right, into the button&rsquo;s 16px of
+          padding. The check compared the chevron with the button&rsquo;s outer
+          edge, which it hadn&rsquo;t reached, so the title read as fitting
+          with 2.89px to spare. Measured from where the chevron belongs, it had
+          been pushed 14.11px: 16px of padding and a 1px border, less those
+          2.89.
+        </P>
+        <P>
+          With <RInlineCode>min-w-0</RInlineCode>, the title&rsquo;s box shrank
+          to the row and the chevron went back to its place. The Badge
+          didn&rsquo;t shrink with the box. It ran 14.11px out of it, past the
+          chevron&rsquo;s 8px margin and under the chevron. On the old code the
+          Badge had pushed the chevron; on the new one it sat beneath it. The
+          14.11px the check logged was the chevron moving back, and what it
+          moved back over was the regression the check existed to catch.
+        </P>
+        <DisclosureTitleDemo />
+        <P>
+          Everywhere else it stayed hidden. On a Mac the old chevron went
+          10.7px past the button, and in Linux&rsquo;s WebKit the old title was
+          3.67px over, so in both the story was never compared. Once the pin
+          came out, the check judged a misfit by a second rule: does the new
+          title end before its chevron? The title&rsquo;s box did. The Badge
+          running out of the box wasn&rsquo;t part of the question. Linux&rsquo;s fonts
+          landed Chromium&rsquo;s old title in the one narrow band where it
+          read as fitting, and that is the only reason the check had a before
+          and after to compare.
+        </P>
+        <P>
+          The twins had failed as designed, because the old code broke the way
+          the check pictured it: a long title running past the button. A title
+          that can&rsquo;t shrink breaks the same row a different way, and the
+          twin had nothing to say about it.
+        </P>
+
+        <H
+          eyebrow="The fix to the fix"
+          dek="The check now looks at every piece of the title and at where the arrow belongs, and Roster tells anyone building a title from pieces that can’t shrink to let it wrap."
+        >
+          Measure what shows
+        </H>
+        <P>
+          The check now reads everything the title shows: every box and every
+          line of words inside it, each cut where a box around it clips. A
+          truncated name is read where it&rsquo;s cut, and a Badge is read where
+          it ends, however narrow the box around it. The chevron is placed from
+          layout and compared with the button&rsquo;s content edge, not its
+          outer one. A rigid title running under the chevron now fails on any
+          platform.
+        </P>
+        <P>
+          The component&rsquo;s half is a rule rather than a class. A title
+          built from pieces that can&rsquo;t shrink should wrap: give its row{" "}
+          <RInlineCode>flex-wrap</RInlineCode>, and in a narrow row the last
+          piece drops under the first. A row that fits is unchanged. Roster&rsquo;s
+          README says so under &ldquo;Disclosure&rsquo;s title&rdquo;, the
+          Outline story wraps, and the 5.31.0 release notes open with it,
+          because any app with a name and a Badge in a title takes the change.
+        </P>
+        <P>
+          The final run read 56 pairs of story and size in each engine, where
+          the old title fit, and found nothing moved.
+        </P>
+
+        <H
+          eyebrow="What it proves"
+          dek="A check only proves what it measures. ‘The box fits’ and ‘everything in the box fits’ are different claims, and a twin only proves the check catches the failure someone pictured."
+        >
+          A twin proves the bug you pictured
+        </H>
+        <P>
+          The twin did its job. It proved the check could see a long title
+          running past the button, the bug the fix was written for. It
+          couldn&rsquo;t prove the check would see another way to break the
+          same row, because that way wasn&rsquo;t in the twin.
+        </P>
+        <RPullquote cite="The part worth keeping" colorScheme="amber">
+          &ldquo;The box fits&rdquo; and &ldquo;what&rsquo;s in the box
+          fits&rdquo; are different claims. The check had made the first.
+        </RPullquote>
+        <P>
+          So before trusting a measurement, ask what it would read if the thing
+          it measures were fine and the thing inside it weren&rsquo;t: here, a
+          box that fits around content that doesn&rsquo;t. And when a result is
+          off by a figure that rounding can&rsquo;t explain, print the figure.
+          The 2.89px only exists because the log was made to say it.
         </P>
       </>
     ),

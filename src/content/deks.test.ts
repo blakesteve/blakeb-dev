@@ -45,8 +45,8 @@ describe("section deks", () => {
     /* 47 with Bragging Rocks' eight, Tehon's seven, and the two new sections on
        Game Verdict's, Roster's and MegaSquad's studies. */
     expect(deksIn("case-studies.tsx").length).toBe(47);
-    /* 40 since "Every song has a sky", which carries ten. */
-    expect(deksIn("posts.tsx").length).toBe(40);
+    /* 46 since "The box fit. What was in it didn't.", which carries six. */
+    expect(deksIn("posts.tsx").length).toBe(46);
   });
 
   it.each(ALL.map((d) => [d.dek.slice(0, 45), d.dek] as const))(
