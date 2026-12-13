@@ -233,7 +233,8 @@ describe("the world as text", () => {
         }
       }
     }
-    expect(tints).toBe(4);
+    /* Two on /work, two on a case study, two on the Specimens head. */
+    expect(tints).toBe(6);
   });
 });
 

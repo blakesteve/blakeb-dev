@@ -11,10 +11,12 @@ import {
   RStat,
 } from "@/lib/roster-ui";
 import { CrtEasterEgg } from "@/components/crt-easter-egg";
+import { Plate } from "@/components/plate";
 import { RosterBar } from "@/components/roster-bar";
 import { TldrToggle } from "@/components/tldr-toggle";
 import { caseStudies } from "@/content/case-studies";
 import { SPECIMENS_PAGE } from "@/lib/nav";
+import { marks } from "@/lib/marks";
 import { getProject, projects, worldStyle } from "@/lib/projects";
 import { getGameVerdictStats } from "@/lib/game-verdict-stats";
 import { getCommitCount } from "@/lib/github";
@@ -106,6 +108,7 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
   const stats = await resolveStats(study.stats);
   const index = projects.findIndex((p) => p.slug === slug);
   const next = projects[(index + 1) % projects.length];
+  const mark = marks[slug];
 
   return (
     <main
@@ -134,17 +137,26 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
         }}
       >
         {slug === "roster" && <RosterBar />}
-        <div className="mx-auto w-full max-w-[1180px] px-6 py-11 sm:px-8">
+        {/* The plate (components/plate.tsx) is above the title row on a phone.
+            From lg it takes a column of its own under the title row, beside the
+            lede and the figures, and sits level with the bottom of the figures. */}
+        <div className="mx-auto grid w-full max-w-[1180px] px-6 py-11 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-12">
+          {mark && (
+            <Plate
+              mark={mark}
+              className="mb-4 lg:col-start-2 lg:row-span-2 lg:row-start-2 lg:mb-0 lg:self-end"
+            />
+          )}
           {/* Beside the title, and marked as the anchor the sticky bar watches:
               once this scrolls away the bar reveals its own copy, so the lens
               stays reachable without a second source of truth. */}
-          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-[14px]">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pb-[14px] lg:col-span-2 lg:row-start-1">
             <h1 data-page-title className="m-0 font-[family-name:var(--font-display)] text-[clamp(min(2.125rem,12vw),6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
               {project.name}
             </h1>
             <TldrToggle anchor />
           </div>
-          <p className="m-0 max-w-[52ch] text-[1.0625rem] leading-[1.58] text-ink-soft">
+          <p className="m-0 max-w-[52ch] text-[1.0625rem] leading-[1.58] text-ink-soft lg:col-start-1 lg:row-start-2">
             {study.lede}
           </p>
 
@@ -152,7 +164,7 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
               Roster knowing anything about this site's palette. The display
               face is the one thing Stat does not offer, so it rides along. */}
           <dl
-            className="mt-7 flex flex-wrap gap-x-10 gap-y-6 border-t border-rule pt-4 text-[var(--world-ink)] [overflow-wrap:anywhere]"
+            className="mt-7 flex flex-wrap gap-x-10 gap-y-6 border-t border-rule pt-4 text-[var(--world-ink)] [overflow-wrap:anywhere] lg:col-start-1 lg:row-start-3"
             style={FIGURE_GRAYS}
           >
             {stats.map((stat) => (
@@ -168,7 +180,7 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
           </dl>
 
           {slug === "roster" && (
-            <RCta href={SPECIMENS_PAGE.href} tint="var(--world)" ink="var(--world-ink)" className="mt-7">
+            <RCta href={SPECIMENS_PAGE.href} tint="var(--world)" ink="var(--world-ink)" className="mt-7 justify-self-start lg:col-start-1 lg:row-start-4">
               Don&rsquo;t read about it. Go play with it: {SPECIMENS_PAGE.label} →
             </RCta>
           )}

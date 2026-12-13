@@ -9,21 +9,22 @@ import type { GameVerdictStats } from "./game-verdict-stats";
  * colors touch, and `app/worlds.test.ts` fails if two that touch can't be told
  * apart.
  *
- * `world` is the project's own accent, and every value is a token in that app's
- * own stylesheet, so it can be checked against its repo. The marks (the card's
+ * `world` is the project's own accent, and every value but Roster's is a token
+ * in that app's own stylesheet, so it can be checked against its repo. The marks (the card's
  * top edge, the dots, borders and washes, the header's gradient) take `press`
  * and `blueline`. The `*Ink` pair is the same palette for text: 4.5:1 or more on
  * the paper, the panel, RCta's 10% wash and the case-study header at 15% world.
  *
  *   Game Verdict    --roster-primary-700, 500, 700, 400
  *   Bragging Rocks  --br-vermilion, --roster-error-400, 700, 400
- *   Roster          its shipped gray-500, 400, 900, 200
+ *   Roster          its logo's cyan (rosterLogo.png, OKLCH hue 194), deepened
+ *                   to hue 200 for the press sheet and 198 for the blueline
  *   MegaSquad       --roster-primary-600, 400, 700, 400
  *   Retrospect      --roster-primary-700, 500, 900, 500
  *   Tehon           its light accent, night rule, light accent, night ruleStrong
  *
- * Roster's accent is none, on purpose: its mark is graphite, its words are its
- * darkest neutrals, and its card edge and header carry the color bar below.
+ * Roster's is the exception (11 Dec 2026): the library itself, so its world is
+ * taken from its logo rather than a token, and Roster ships no cyan to take.
  */
 /**
  * Where a project can be reached. Several have more than one front door:
@@ -53,8 +54,6 @@ export type Project = {
   host: string;
   links: ProjectLink[];
   world: { press: string; blueline: string; pressInk: string; bluelineInk: string };
-  /** Runs on Roster, so its color is in Roster's bar. Read from the app's own `package.json`. */
-  onRoster?: true;
   props: {
     label: string;
     value: string;
@@ -81,7 +80,6 @@ export const projects: Project[] = [
       { label: "gameverdict.app", href: "https://gameverdict.app", kind: "live" },
     ],
     world: { press: "#3730a3", blueline: "#6366f1", pressInk: "#3730a3", bluelineInk: "#818cf8" },
-    onRoster: true,
     props: [
       { label: "Stack", value: "Next 16 · Supabase · Upstash" },
       /* Commit counts live in the case study stat row, which reads them from
@@ -112,7 +110,6 @@ export const projects: Project[] = [
     /* Private repo, so nothing here links to it. */
     links: [{ label: "bragging.rocks", href: "https://bragging.rocks", kind: "live" }],
     world: { press: "#ba220d", blueline: "#ed5741", pressInk: "#9f1200", bluelineInk: "#ed5741" },
-    onRoster: true,
     props: [
       { label: "Stack", value: "Next 16 · Supabase · Cloudflare R2" },
       /* Its GitHub releases, 0.1.0 to 0.30.0 (9 Oct to 7 Dec 2026), read 7 Dec.
@@ -144,7 +141,7 @@ export const projects: Project[] = [
       },
       { label: "GitHub", href: "https://github.com/blakesteve/roster", kind: "source" },
     ],
-    world: { press: "#65635f", blueline: "#a8a29e", pressInk: "#1c1917", bluelineInk: "#e7e5e4" },
+    world: { press: "#007176", blueline: "#00a7ab", pressInk: "#00595c", bluelineInk: "#00a7ab" },
     props: [
       { label: "Stack", value: "React 19 · TS · Tailwind v4" },
       {
@@ -169,7 +166,6 @@ export const projects: Project[] = [
       { label: "megasquad.org", href: "https://megasquad.org", kind: "live" },
     ],
     world: { press: "#0770da", blueline: "#52a8ff", pressInk: "#0b59a8", bluelineInk: "#52a8ff" },
-    onRoster: true,
     props: [
       { label: "Stack", value: "Vite · React 19 · Zustand" },
       /* This card once said ten while the case study said thirteen: it
@@ -203,7 +199,6 @@ export const projects: Project[] = [
       { label: "GitHub", href: "https://github.com/blakesteve/retrospect", kind: "source" },
     ],
     world: { press: "#96731a", blueline: "#d4af37", pressInk: "#684d1d", bluelineInk: "#d4af37" },
-    onRoster: true,
     props: [
       { label: "Stack", value: "Next 16 · astronomy-engine · R2" },
       { label: "Scale", value: "12 questions · 2,000 fake skies each", accent: true },
@@ -224,8 +219,8 @@ export const projects: Project[] = [
     world: { press: "#23604a", blueline: "#5c8b77", pressInk: "#23604a", bluelineInk: "#93bba8" },
     props: [
       { label: "Stack", value: "Expo 58 · React Native · Skia" },
-      /* Jest's total in CI at b94295b, 10 Dec 2026; the steps are ROADMAP's index there. */
-      { label: "Scale", value: "3,351 tests · 12 of 12 steps", accent: true },
+      /* Jest's total in CI at 0e6aeed, 11 Dec 2026; the steps are ROADMAP's index there. */
+      { label: "Scale", value: "3,354 tests · 12 of 12 steps", accent: true },
       { label: "Note", value: "Collects nothing, sends nothing" },
     ],
   },
@@ -264,22 +259,20 @@ export function resumeProjects(list: Project[] = projects): Project[] {
 }
 
 /**
- * Roster's color bar: the color of every project that runs on Roster, in page
- * order, as equal hard-stopped segments, like a printer's control strip.
- * Computed, so it can't drift from the worlds. Roster itself has no segment.
+ * Roster's bar: its logo's gradient, printed. The logo's five stops along its
+ * diagonal, cyan to violet, as equal linear stops. On the press sheet each is
+ * deepened at its own hue and chroma until it clears 3:1 on the paper and the
+ * panel; on the blueline the violet end is lifted to 4.6.
  */
-export function barColors(state: "press" | "blueline", list: Project[] = projects): string[] {
-  return list.filter((project) => project.onRoster).map((project) => project.world[state]);
-}
-
-function strip(colors: string[]): string {
-  const at = (n: number) => `${+((100 * n) / colors.length).toFixed(3)}%`;
-  return `linear-gradient(to right, ${colors.map((color, i) => `${color} ${at(i)} ${at(i + 1)}`).join(", ")})`;
-}
+export const BAR = {
+  press: ["#009291", "#008bbf", "#567bef", "#7b4dfa", "#9125fb"],
+  blueline: ["#06f1f0", "#2cb2ee", "#597ef2", "#8766ff", "#a059ff"],
+} as const;
 
 /** What `.roster-bar` declares; globals.css picks by state, as it does for a world. */
 export function barStyle(): CSSProperties {
-  return { "--bar-press": strip(barColors("press")), "--bar-blueline": strip(barColors("blueline")) } as CSSProperties;
+  const ramp = (stops: readonly string[]) => `linear-gradient(to right, ${stops.join(", ")})`;
+  return { "--bar-press": ramp(BAR.press), "--bar-blueline": ramp(BAR.blueline) } as CSSProperties;
 }
 
 /** The four values a `.world` element declares; globals.css picks by state. */

@@ -306,7 +306,7 @@ export const caseStudies: Record<string, CaseStudy> = {
          makes it the only number on this card that can go stale silently. */
       /* `git rev-list --count origin/main` after a fetch: main is dev plus its
          release merges. ac9a101, 10 Dec 2026. */
-      { value: "1,324", label: "Commits", source: "Dec 2026 snapshot · main · private repo" },
+      { value: "1,324", label: "Commits", source: "Dec 2026 snapshot" },
       { value: "50 KB", label: "Per browse page", source: "was 1.8 MB" },
     ],
     stack: [
@@ -748,8 +748,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         /* Matches `git rev-list --count origin/main` after a fetch, which is
            the same count the GitHub API reports and the same thing the live
            path above renders. Not a local working copy, which drifts ahead.
-           Last checked 10 Dec 2026, at 92a786a. */
-        value: "450",
+           Last checked 12 Dec 2026, at ad4f049. */
+        value: "453",
         label: "Commits",
         source: "since Feb 2026",
         commitsFrom: "blakesteve/roster",
@@ -1840,7 +1840,7 @@ export const caseStudies: Record<string, CaseStudy> = {
          measurement, so the study doesn't print it. */
       { value: "120 fps", label: "Ink on a 120 Hz phone", source: "Pixel 9 Pro, 120 Hz" },
       { value: "25 ms", label: "Opening a year's notebook", source: "Pixel, cold, median; was 495" },
-      { value: "3,351", label: "Tests", source: "CI at b94295b, Dec 2026 snapshot" },
+      { value: "3,354", label: "Tests", source: "CI at 0e6aeed, Dec 2026 snapshot" },
       { value: "12 of 12", label: "Build steps done", source: "Dec 2026 snapshot" },
     ],
     stack: [
