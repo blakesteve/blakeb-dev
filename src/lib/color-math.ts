@@ -54,6 +54,12 @@ const fromLab = ([L, a, b]: number[]): Rgb => {
   ].map((v) => Math.round(gamma(v))) as Rgb;
 };
 
+/** A color's OKLCH hue, in degrees. */
+export const hue = (hex: string): number => {
+  const [, a, b] = toLab(rgb(hex));
+  return ((Math.atan2(b, a) * 180) / Math.PI + 360) % 360;
+};
+
 /** `color-mix(in oklab, fg share%, bg)`, as the case-study header paints it. */
 export const mixLab = (fg: Rgb, share: number, bg: Rgb): Rgb => {
   const [a, b] = [toLab(fg), toLab(bg)];

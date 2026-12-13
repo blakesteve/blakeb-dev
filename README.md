@@ -62,10 +62,12 @@ which colors touch. `app/worlds.test.ts` pins the set and fails if two that touc
 the list or in two columns, are under 10 apart (OKLab, times 100) to a reader with
 normal, deutan or protan vision.
 
-Roster's own accent is none: graphite marks, and words in its darkest neutrals. What
-carries it is the color bar, 4px on its card and its case study's header, a segment
-for each project that runs on Roster (`onRoster`), computed from their worlds so it
-can't drift. Tehon's app has no Roster, so it has no segment. Titles underline on hover, so no hover rests on hue. Keyboard focus
+Roster is the one exception (11 Dec 2026): it's the library itself, so its world is
+its logo's cyan rather than a token, deepened at the logo's hue (OKLCH 194 to 210)
+until it reads on the press sheet, and held 14 or more from the blueline's spot, which
+is a cyan too. Its bar is the logo's gradient, printed: the logo's five stops, cyan to
+violet, deepened on the press sheet until each clears 3:1, 4px across Roster's card,
+the top of its case study's header and the top of the Specimens head. Titles underline on hover, so no hover rests on hue. Keyboard focus
 matches the pointer: a card takes its mark on the border and an outline in its ink,
 and a CTA's ring takes the CTA's ink.
 
@@ -288,8 +290,14 @@ overrides need no `!important` — the `utilities` layer already outranks
 
 - `/` — folio, hero, live system strip, project cards
 - `/work` — the contents page: one dense row per project, no preamble
-- `/work/[slug]` — case studies, statically generated per project
-- `/specimens` — Ink swap, then every part of the library live on a Contact
+- `/work/[slug]` — case studies, statically generated per project. Each header
+  prints its app's own mark as a plate (`components/plate.tsx`, files in
+  `images/marks/`, sources in `lib/marks.ts`): 132px in a column of its own from
+  lg, 64px above the title on a phone, uncaptioned and hidden from
+  assistive tech since the h1 names the app. Titles stay type
+- `/specimens` — a head that names Roster (its bar, its plate, a sentence and its
+  four links, in its world but without a wash), then Ink swap, then every part of
+  the library live on a Contact
   sheet, and token ramps shown shipped-versus-remapped. Its label and path are
   one constant in `lib/nav.ts`, and `/system` answers 308 to it
 - `/about` — the arc, the two-ink portrait, and the colophon

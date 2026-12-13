@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { TopBar } from "@/components/top-bar";
 import { SiteFooter } from "@/components/site-footer";
-import { REyebrow, RLabeledDivider, storyHref } from "@/lib/roster-ui";
+import { Plate } from "@/components/plate";
+import { RosterBar } from "@/components/roster-bar";
+import { RCta, REyebrow, RLabeledDivider, storyHref } from "@/lib/roster-ui";
 import { SPECIMENS_PAGE } from "@/lib/nav";
-import { siteHost } from "@/lib/projects";
+import { marks } from "@/lib/marks";
+import { getProject, siteHost, worldStyle } from "@/lib/projects";
 import {
   ROSTER_APPS,
   getRosterComponents,
@@ -22,10 +25,11 @@ import { JOB_FONTS } from "./job-fonts";
 
 export const metadata = {
   title: SPECIMENS_PAGE.label,
-  description: `One set of components, ${ROSTER_APPS.words} apps. The sheet reprints in the tokens of ${REPRINTED_APPS.words} of them, one at a time, with every part of the library below it.`,
+  description: `Every part of Roster, one set of components in ${ROSTER_APPS.words} apps. The sheet reprints in the tokens of ${REPRINTED_APPS.words} of them, one at a time, with every part of the library below it.`,
 };
 
 export default function SpecimensPage() {
+  const roster = getProject("roster")!;
   const version = getRosterVersion();
   const components = getRosterComponents();
   const families = getRosterTokenFamilies();
@@ -74,15 +78,46 @@ export default function SpecimensPage() {
     <main className="flex min-h-full flex-col">
       <TopBar section="specimens" />
 
-      <header className="mx-auto w-full max-w-[1180px] px-6 pb-2 pt-11 sm:px-8">
-        <h1 className="m-0 pb-[14px] font-[family-name:var(--font-display)] text-[clamp(min(2.125rem,12vw),6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em]">
-          {SPECIMENS_PAGE.label}
-        </h1>
-        <p className="m-0 max-w-[56ch] text-[1.0625rem] leading-[1.58] text-ink-soft">
-          One set of components, {ROSTER_APPS.words} apps. Pick one of the {REPRINTED_APPS.words} with a
-          job here and this sheet reprints in that app&rsquo;s own tokens. Nothing below is a picture.
-        </p>
-      </header>
+      {/* The head names the library it shows: Roster's bar across the page, its
+          plate, and its links. It wears Roster's world for the bar and links,
+          but no wash: Ink swap, below, reprints in five other apps' palettes. */}
+      <div className="world relative isolate w-full" style={worldStyle(roster.world)}>
+        <RosterBar />
+        <header className="mx-auto grid w-full max-w-[1180px] px-6 pb-2 pt-11 sm:px-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-x-12">
+          <Plate
+            mark={marks.roster}
+            className="mb-4 lg:col-start-2 lg:row-start-2 lg:mb-0 lg:self-end"
+          />
+          <h1 className="m-0 pb-[14px] font-[family-name:var(--font-display)] text-[clamp(min(2.125rem,12vw),6vw,4rem)] font-bold uppercase leading-[0.94] tracking-[-0.04em] lg:col-span-2 lg:row-start-1">
+            {SPECIMENS_PAGE.label}
+          </h1>
+          {/* One cell, so the plate beside it can't stretch the gap to the links. */}
+          <div className="lg:col-start-1 lg:row-start-2">
+            <p className="m-0 max-w-[56ch] text-[1.0625rem] leading-[1.58] text-ink-soft">
+              Every part of Roster, my React component library, running live. One set of components,{" "}
+              {ROSTER_APPS.words} apps. Pick one of the {REPRINTED_APPS.words} with a job here and this sheet
+              reprints in that app&rsquo;s own tokens. Nothing below is a picture.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-4">
+              <RCta href={`/work/${roster.slug}`} tint="var(--world)" ink="var(--world-ink)">
+                Case study →
+              </RCta>
+              {roster.links.map((link) => (
+                <RCta
+                  key={link.href}
+                  href={link.href}
+                  external
+                  showExternalIcon={false}
+                  tint="var(--world)" ink="var(--world-ink)"
+                  className="!bg-transparent"
+                >
+                  {link.label} →
+                </RCta>
+              ))}
+            </div>
+          </div>
+        </header>
+      </div>
 
       {/* ---- Ink swap ---- */}
       <section className={`mx-auto w-full max-w-[1180px] px-6 pt-8 sm:px-8 ${JOB_FONTS}`}>

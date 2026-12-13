@@ -5,8 +5,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { apart, mixLab, ratio, rgb } from "@/lib/color-math";
-import { barColors, barStyle, projects, resumeProjects, type Project } from "@/lib/projects";
+import { Plate } from "@/components/plate";
+import { apart, hue, mixLab, ratio, rgb } from "@/lib/color-math";
+import { marks } from "@/lib/marks";
+import { BAR, barStyle, projects, resumeProjects } from "@/lib/projects";
+import { STORYBOOK_URL } from "@/lib/storybook";
 import { RStat } from "@/lib/roster-ui";
 
 /**
@@ -32,7 +35,7 @@ describe("the worlds", () => {
     expect(projects.map((p) => [p.slug, p.world])).toEqual([
       ["game-verdict", { press: "#3730a3", blueline: "#6366f1", pressInk: "#3730a3", bluelineInk: "#818cf8" }],
       ["bragging-rocks", { press: "#ba220d", blueline: "#ed5741", pressInk: "#9f1200", bluelineInk: "#ed5741" }],
-      ["roster", { press: "#65635f", blueline: "#a8a29e", pressInk: "#1c1917", bluelineInk: "#e7e5e4" }],
+      ["roster", { press: "#007176", blueline: "#00a7ab", pressInk: "#00595c", bluelineInk: "#00a7ab" }],
       ["megasquad", { press: "#0770da", blueline: "#52a8ff", pressInk: "#0b59a8", bluelineInk: "#52a8ff" }],
       ["retrospect", { press: "#96731a", blueline: "#d4af37", pressInk: "#684d1d", bluelineInk: "#d4af37" }],
       ["tehon", { press: "#23604a", blueline: "#5c8b77", pressInk: "#23604a", bluelineInk: "#93bba8" }],
@@ -48,17 +51,41 @@ describe("the worlds", () => {
     expect(onGrounds("#b98a12", "press")).toBeCloseTo(2.54, 2);
   });
 
-  it("sets Roster's words in its darkest neutrals, 12:1 or more, so they never read as dimmed", () => {
-    const { pressInk, bluelineInk } = projects.find((p) => p.slug === "roster")!.world;
-    expect(onGrounds(pressInk, "press")).toBeGreaterThanOrEqual(12);
-    expect(onGrounds(bluelineInk, "blueline")).toBeGreaterThanOrEqual(12);
+  /* The 11 Dec exception: Roster's world is its logo's cyan, not a token. */
+  const roster = projects.find((p) => p.slug === "roster")!.world;
+  const LOGO_CYAN = [194, 210];
+
+  it("sets Roster in its logo's cyan, OKLCH hue 194 to 210", () => {
+    for (const hex of [roster.press, roster.blueline, roster.pressInk, roster.bluelineInk]) {
+      expect(hue(hex), hex).toBeGreaterThanOrEqual(LOGO_CYAN[0]);
+      expect(hue(hex), hex).toBeLessThanOrEqual(LOGO_CYAN[1]);
+    }
   });
 
-  it("twin: the mid grays first drafted didn't", () => {
-    expect(onGrounds("#57534e", "press")).toBeCloseTo(6.19, 2);
-    expect(onGrounds("#a8a29e", "blueline")).toBeCloseTo(7.17, 2);
+  it("twin: bb/roster-logo's teal-700 was green of it, at 186", () => {
+    expect(hue("#0f766e")).toBeCloseTo(186.4, 1);
+    expect(hue("#0f766e")).toBeLessThan(LOGO_CYAN[0]);
+  });
+
+  /* The blueline's spot is a cyan too, and Roster's blueline sits on it. */
+  it("keeps Roster's blueline 14 or more from the blueline's spot", () => {
+    expect(apart(roster.blueline, "#38d6e8")).toBeGreaterThanOrEqual(14);
+    expect(apart(roster.bluelineInk, "#38d6e8")).toBeGreaterThanOrEqual(14);
+  });
+
+  it("twin: teal-400 was 5.5 from it", () => {
+    expect(apart("#2dd4bf", "#38d6e8")).toBeCloseTo(5.46, 1);
   });
 });
+
+/** An image or the plate in the title row: from the div that holds the h1 to the TL;DR control. */
+const titleRowHasImage = (source: string) => {
+  const end = source.indexOf("<TldrToggle anchor />");
+  if (end < 0) throw new Error("the title row's TL;DR control moved; find the row again");
+  const start = source.lastIndexOf("<h1", end);
+  const row = source.slice(source.lastIndexOf("<div", start), end);
+  return /<Image|<img|<Plate/.test(row);
+};
 
 /** The pairs that touch: each with the next in a list, and with the one below in two columns. */
 const touching = (count: number): [number, number][] => [
@@ -100,33 +127,28 @@ describe("neighbors", () => {
   });
 });
 
-describe("Roster's color bar", () => {
-  const PRESS = ["#3730a3", "#ba220d", "#0770da", "#96731a"];
-  const BLUELINE = ["#6366f1", "#ed5741", "#52a8ff", "#d4af37"];
+describe("Roster's bar", () => {
+  const PRESS = ["#009291", "#008bbf", "#567bef", "#7b4dfa", "#9125fb"];
+  const BLUELINE = ["#06f1f0", "#2cb2ee", "#597ef2", "#8766ff", "#a059ff"];
 
-  it("is every project that runs on Roster, in page order, in both states", () => {
-    expect(barColors("press")).toEqual(PRESS);
-    expect(barColors("blueline")).toEqual(BLUELINE);
-  });
-
-  it("twin: with Tehon in it, which doesn't run on Roster, it isn't", () => {
-    const withTehon = projects.map((p): Project => (p.slug === "tehon" ? { ...p, onRoster: true } : p));
-    expect(barColors("press", withTehon)).toEqual([...PRESS, "#23604a"]);
-    expect(projects.filter((p) => !p.onRoster).map((p) => p.slug)).toEqual(["roster", "tehon"]);
-  });
-
-  it("is equal segments with hard stops, under the names the CSS reads", () => {
-    const strip = ([a, b, c, d]: string[]) =>
-      `linear-gradient(to right, ${a} 0% 25%, ${b} 25% 50%, ${c} 50% 75%, ${d} 75% 100%)`;
-    expect(barStyle()).toEqual({ "--bar-press": strip(PRESS), "--bar-blueline": strip(BLUELINE) });
+  it("is the logo's gradient, printed, as literal stops in both states, under the names the CSS reads", () => {
+    expect(BAR).toEqual({ press: PRESS, blueline: BLUELINE });
+    expect(barStyle()).toEqual({
+      "--bar-press": `linear-gradient(to right, ${PRESS.join(", ")})`,
+      "--bar-blueline": `linear-gradient(to right, ${BLUELINE.join(", ")})`,
+    });
     const css = read("app", "globals.css");
     expect(css).toMatch(/\n\.roster-bar \{[^}]*background: var\(--bar-press\);/);
     expect(css).toMatch(/\n\.dark \.roster-bar \{[^}]*background: var\(--bar-blueline\);/);
   });
 
-  it("keeps the segments that touch apart", () => {
-    for (const colors of [barColors("press"), barColors("blueline")])
-      for (let i = 1; i < colors.length; i++) expect(apart(colors[i - 1], colors[i]), colors.join()).toBeGreaterThanOrEqual(10);
+  it("reads as a mark: every press stop 3:1 or more, every blueline stop 4.5 or more", () => {
+    for (const stop of PRESS) expect(onGrounds(stop, "press"), stop).toBeGreaterThanOrEqual(3);
+    for (const stop of BLUELINE) expect(onGrounds(stop, "blueline"), stop).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("twin: the logo's raw cyan on the press sheet is 1.15", () => {
+    expect(ratio(rgb("#06f1f0"), GROUNDS.press[0])).toBeCloseTo(1.15, 2);
   });
 
   it("is laid over the top edge, inside its box, so it moves nothing", () => {
@@ -135,15 +157,86 @@ describe("Roster's color bar", () => {
       expect(rule).toContain(line);
     /* The header has to be its box, or the bar goes to the top of the page. */
     expect(read("app", "work", "[slug]", "page.tsx")).toContain('className={slug === "roster" ? "relative isolate w-full" : "w-full"}');
+    expect(read("app", "specimens", "page.tsx")).toContain('<div className="world relative isolate w-full" style={worldStyle(roster.world)}>');
   });
 
-  it("is on Roster's card and Roster's header, and nowhere else", () => {
-    const uses = ["app/page.tsx", "app/work/page.tsx", "app/work/[slug]/page.tsx"].map(
+  it("is on Roster's card, Roster's header and the Specimens head, and nowhere else", () => {
+    const uses = ["app/page.tsx", "app/work/page.tsx", "app/work/[slug]/page.tsx", "app/specimens/page.tsx"].map(
       (file) => read(...file.split("/")).match(/<RosterBar \/>/g)?.length ?? 0,
     );
-    expect(uses).toEqual([1, 0, 1]);
+    expect(uses).toEqual([1, 0, 1, 1]);
     expect(read("app", "page.tsx")).toContain('{project.slug === "roster" && <RosterBar />}');
     expect(read("app", "work", "[slug]", "page.tsx")).toContain('{slug === "roster" && <RosterBar />}');
+  });
+});
+
+describe("the plates", () => {
+  it("give every project a mark, keyed by slug, and Tehon a night one", () => {
+    expect(Object.keys(marks).sort()).toEqual(projects.map((p) => p.slug).sort());
+    expect(Object.entries(marks).filter(([, mark]) => mark.night).map(([slug]) => slug)).toEqual(["tehon"]);
+  });
+
+  it("leave the title as type: the h1 holds the name and no image", () => {
+    const page = read("app", "work", "[slug]", "page.tsx");
+    const h1 = page.slice(page.indexOf("<h1"), page.indexOf("</h1>"));
+    expect(h1).toContain("{project.name}");
+    expect(h1).not.toMatch(/<Image|<img/);
+    expect(titleRowHasImage(page)).toBe(false);
+  });
+
+  it("are on every case study and the Specimens head, as the Plate", () => {
+    expect(read("app", "work", "[slug]", "page.tsx")).toMatch(/\{mark && \(\s*<Plate/);
+    expect(read("app", "specimens", "page.tsx")).toContain("mark={marks.roster}");
+    for (const page of [["app", "work", "[slug]", "page.tsx"], ["app", "specimens", "page.tsx"]])
+      expect(read(...page), page.join("/")).not.toMatch(/next\/image/);
+  });
+
+  it("twin: bb/roster-logo's title row had an Image beside the h1", () => {
+    const old = `<div className="flex items-end gap-x-4">
+              {slug === "roster" && (
+                <Image src={rosterLogo} alt="" sizes="64px" />
+              )}
+              <h1 data-page-title className="m-0">
+                {project.name}
+              </h1>
+            </div>
+            <TldrToggle anchor />`;
+    expect(titleRowHasImage(old)).toBe(true);
+  });
+
+  it("are hidden from assistive tech", () => {
+    const html = renderToStaticMarkup(
+      createElement(Plate, { mark: { src: { src: "/m.png", width: 226, height: 264 } } }),
+    );
+    /* React hoists a preload for an eager image ahead of the plate. */
+    expect(html).toMatch(/^(<link rel="preload" as="image"[^>]*>)*<div aria-hidden="true"/);
+    expect(html.match(/<img [^>]*>/g)?.every((img) => img.includes('alt=""'))).toBe(true);
+    /* A plain img from the static import (architect, 12 Dec): sized, so no
+       layout shift, eager in the header, and no next/image JS. */
+    const img = /<img [^>]*>/.exec(html)?.[0] ?? "";
+    for (const attr of ['width="226"', 'height="264"', 'loading="eager"', 'decoding="async"']) expect(img).toContain(attr);
+    expect(img).not.toContain("srcSet");
+    expect(img).not.toContain("/_next/image");
+    /* No caption (Blake, 12 Dec): the h1 names the app. Twins: the file
+       name, then the name-only line, both dropped. */
+    expect(html.replace(/<[^>]*>/g, "")).toBe("");
+    expect("<div>Roster’s mark</div>".replace(/<[^>]*>/g, "")).not.toBe("");
+  });
+});
+
+describe("the Specimens head", () => {
+  const page = read("app", "specimens", "page.tsx");
+  const head = page.slice(page.indexOf("<RosterBar />"), page.indexOf("</header>"));
+
+  it("names Roster, and links its case study, then its npm, Storybook and GitHub", () => {
+    expect(head).toContain("Every part of Roster, my React component library, running live.");
+    expect(head.indexOf("href={`/work/${roster.slug}`}")).toBeGreaterThan(-1);
+    expect(head.indexOf("href={`/work/${roster.slug}`}")).toBeLessThan(head.indexOf("roster.links.map"));
+    expect(projects.find((p) => p.slug === "roster")!.links.map((l) => [l.label, l.href])).toEqual([
+      ["npm", "https://www.npmjs.com/package/@blakesteve/roster"],
+      ["Storybook", STORYBOOK_URL],
+      ["GitHub", "https://github.com/blakesteve/roster"],
+    ]);
   });
 });
 

@@ -624,7 +624,18 @@ body {
   --world-ink: var(--world-ink-blueline);
 }
 
-/* Roster's color bar, declared by `barStyle()` the way a world is. */
+/* A mark with a night version: both are in the page, and the state shows one. */
+.mark-night {
+  display: none;
+}
+.dark .mark-day {
+  display: none;
+}
+.dark .mark-night {
+  display: block;
+}
+
+/* Roster's bar, its logo's gradient, declared by `barStyle()` the way a world is. */
 .roster-bar {
   position: absolute;
   inset: 0 0 auto;
@@ -840,13 +851,19 @@ body {
     --tint-dark: #101010;
   }
 
-  /* A blueline ink is made for a dark ground: Roster's is 1.26:1 on white. */
+  /* A blueline ink is made for a dark ground: Retrospect's is 2.1:1 on white. */
   .dark .world {
     --world: var(--world-press);
     --world-ink: var(--world-ink-press);
   }
   .dark .roster-bar {
     background: var(--bar-press);
+  }
+  .dark .mark-day {
+    display: block;
+  }
+  .dark .mark-night {
+    display: none;
   }
 
   body {
