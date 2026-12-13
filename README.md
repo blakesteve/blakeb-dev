@@ -296,7 +296,7 @@ overrides need no `!important` — the `utilities` layer already outranks
   lg, 64px above the title on a phone, uncaptioned and hidden from
   assistive tech since the h1 names the app. Titles stay type
 - `/specimens` — a head that names Roster (its bar, its plate, a sentence and its
-  four links, in its world but without a wash), then Ink swap, then every part of
+  four links, in its world but without a wash), then Ink swap, then every component of
   the library live on a Contact
   sheet, and token ramps shown shipped-versus-remapped. Its label and path are
   one constant in `lib/nav.ts`, and `/system` answers 308 to it

@@ -9,7 +9,7 @@ import type { FrameSpec } from "./kit";
 const CHUNKS: Record<string, Record<string, FrameSpec>> = { atoms: ATOMS, molecules: MOLECULES, organisms: ORGANISMS };
 
 /**
- * The Contact sheet promises every part of the library, and the library is
+ * The Contact sheet promises every component of the library, and the library is
  * read from the installed package. So the frames are held to that package, not
  * to a count: a Roster release that adds, drops or renames a component fails
  * here until its frame is written, rather than shipping a sheet that skips one.

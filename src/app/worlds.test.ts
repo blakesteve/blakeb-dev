@@ -229,7 +229,7 @@ describe("the Specimens head", () => {
   const head = page.slice(page.indexOf("<RosterBar />"), page.indexOf("</header>"));
 
   it("names Roster, and links its case study, then its npm, Storybook and GitHub", () => {
-    expect(head).toContain("Every part of Roster, my React component library, running live.");
+    expect(head).toContain("Every component of Roster, my React component library, running live. One library,");
     expect(head.indexOf("href={`/work/${roster.slug}`}")).toBeGreaterThan(-1);
     expect(head.indexOf("href={`/work/${roster.slug}`}")).toBeLessThan(head.indexOf("roster.links.map"));
     expect(projects.find((p) => p.slug === "roster")!.links.map((l) => [l.label, l.href])).toEqual([
@@ -237,6 +237,16 @@ describe("the Specimens head", () => {
       ["Storybook", STORYBOOK_URL],
       ["GitHub", "https://github.com/blakesteve/roster"],
     ]);
+  });
+
+  it("claims components, not parts (spec 805840c)", () => {
+    const hasPart = (src: string) => /every part/i.test(src);
+    expect(hasPart(page)).toBe(false);
+    expect(page).toContain('label="Every component"');
+    expect(page).toContain("trailing={`${components.length} in v${version}`}");
+    /* Twin: the lede and the label as they were. */
+    expect(hasPart(`Every part of Roster, my React component library, running live.
+          label="Every part"`)).toBe(true);
   });
 });
 

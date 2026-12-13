@@ -25,7 +25,7 @@ import { JOB_FONTS } from "./job-fonts";
 
 export const metadata = {
   title: SPECIMENS_PAGE.label,
-  description: `Every part of Roster, one set of components in ${ROSTER_APPS.words} apps. The sheet reprints in the tokens of ${REPRINTED_APPS.words} of them, one at a time, with every part of the library below it.`,
+  description: `Every component of Roster, one library in ${ROSTER_APPS.words} apps, running live. The sheet reprints in the tokens of ${REPRINTED_APPS.words} of them, one at a time, above the components themselves.`,
 };
 
 export default function SpecimensPage() {
@@ -94,7 +94,7 @@ export default function SpecimensPage() {
           {/* One cell, so the plate beside it can't stretch the gap to the links. */}
           <div className="lg:col-start-1 lg:row-start-2">
             <p className="m-0 max-w-[56ch] text-[1.0625rem] leading-[1.58] text-ink-soft">
-              Every part of Roster, my React component library, running live. One set of components,{" "}
+              Every component of Roster, my React component library, running live. One library,{" "}
               {ROSTER_APPS.words} apps. Pick one of the {REPRINTED_APPS.words} with a job here and this sheet
               reprints in that app&rsquo;s own tokens. Nothing below is a picture.
             </p>
@@ -135,11 +135,11 @@ export default function SpecimensPage() {
         </p>
       </section>
 
-      {/* ---- Every part ---- */}
+      {/* ---- Every component ---- */}
       <section className="mx-auto w-full max-w-[1180px] px-6 pt-12 sm:px-8">
         <RLabeledDivider
-          label="Every part"
-          trailing={`${components.length} components · v${version}`}
+          label="Every component"
+          trailing={`${components.length} in v${version}`}
           className="pb-1 [&>[role=presentation]]:bg-rule"
         />
         <p className="m-0 max-w-[64ch] pb-5 pt-3 text-[0.96875rem] leading-[1.62] text-ink-soft">
