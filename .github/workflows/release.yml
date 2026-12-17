@@ -1,0 +1,44 @@
+# Keeps release-please's release PR up to date on every push to main, and when
+# that PR is merged, tags the release and publishes it on GitHub with its
+# changelog. Nothing else: no install, no tests, no deploy. Vercel still deploys
+# main on its own, so a release is a tag, a CHANGELOG entry and a GitHub
+# release, never a gate.
+#
+# Copied from Bragging Rocks' release job (deliver.yml), without its
+# production steps. Settings are in release-please-config.json and the current
+# version in .release-please-manifest.json. bootstrap-sha is main as of 13 Dec
+# (#67), so the first release doesn't back-fill a changelog of every commit
+# since the site began; release-please ignores it once a release exists.
+#
+# The release PR is opened with GITHUB_TOKEN, so it starts no CI of its own.
+# Its diff is release-please's alone (CHANGELOG.md, the manifest, and the
+# version in package.json and package-lock.json), and main has no required
+# checks, so it merges as it is. CI runs on main after the merge, as for any
+# push.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+# One at a time, never canceled halfway: a canceled run could tag without
+# publishing.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release PR
+    runs-on: ubuntu-24.04
+    # Seconds in practice; this only bounds a hung API call.
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: googleapis/release-please-action@v5
