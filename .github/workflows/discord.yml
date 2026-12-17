@@ -1,9 +1,10 @@
 # Posts blakeb.dev's production deploys, a production deploy that fails, and red
 # CI on main to its Discord channel.
 #
-# The shared notices workflow (v2), copied from Roster's. There are no releases
-# here and package.json's version never moves, so it has no release trigger and
-# a post names the commit alone.
+# The shared notices workflow (v2), copied from Roster's, without its release
+# trigger: the site is released by release-please since 15 Dec (release.yml),
+# but a release here is a tag and a changelog, not news, so a post names the
+# commit alone. A release PR is never listed in a deploy's PRs.
 #
 # To change it: APP_NAME, SITE_URL, the DISCORD_WEBHOOK_URL secret, and DETAILS,
 # chosen on purpose. `workflows` matches CI's name, and its file in the details'

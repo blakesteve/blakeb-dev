@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
  * post appearing, which only a real run and a person reading the channel can.
  *
  * The shared notices workflow's test (v2), copied from Roster's, less the
- * releases and the version, which this site doesn't post.
+ * releases and the version, which this site makes (release.yml) but doesn't post.
  */
 
 const ROOT = join(__dirname, "..");
@@ -97,7 +97,7 @@ describe("which events post", () => {
     expect(posts(deployment("Preview", state))).toBe(false);
   });
 
-  it("twin: never a release, which this site doesn't make", () => {
+  it("twin: never a release, which this site doesn't post", () => {
     expect(posts({ event_name: "release", event: {} })).toBe(false);
     expect(WORKFLOW).not.toMatch(/^ {2}release:/m);
   });
@@ -279,7 +279,7 @@ describe("the messages", () => {
     });
   });
 
-  it("reads no version, since package.json's never moves", () => {
+  it("reads no version: a post names the commit", () => {
     run({ event: "deployment_status", payload: DEPLOY });
     run({ event: "workflow_run", payload: RED_CI });
     expect(asked()).toEqual([]);
@@ -402,7 +402,7 @@ describe("a deploy's details", () => {
     expect(deployWith([pr("real work", "new1", ref)]).embed().description).toContain("• real work");
   });
 
-  it.each(["main", "release/1.0.0"])("twin: leaves out %s", (ref) => {
+  it.each(["main", "release/1.0.0", "release-please--branches--main--components--blakeb-dev"])("twin: leaves out %s", (ref) => {
     expect(deployWith([pr("plumbing", "new1", ref)]).embed().description).toBe("Commit 60eea50");
   });
 

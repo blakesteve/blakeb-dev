@@ -803,13 +803,45 @@ tests, a red run won't block one.
 Vercel, on push. The build fetches gameverdict.app, so it has a network
 dependency; the fallback covers an outage, and the build log says when it fired.
 
+### Releases
+
+release-please, as Bragging Rocks has it (since 15 Dec 2026). Every push to `main` runs
+`.github/workflows/release.yml`, which keeps one open pull request titled like
+`chore(main): release 1.1.0`: the next version, from the Conventional Commit titles
+merged since the last release, and its `CHANGELOG.md` entry. **Squash-merge that pull
+request to release** (`gh pr merge --squash`): release-please tags the commit (`v1.1.0`)
+and publishes a GitHub release with the changelog. A `feat` raises the minor, a `fix` the
+patch, and a `!` the major; `docs`, `chore`, `ci`, `build` and `test` release nothing on
+their own.
+
+This repo squash-merges every pull request, with the PR title as the commit and a blank
+body (since 16 Dec 2026), so **a PR's title is its changelog line**: keep it a
+Conventional Commit. A merge commit would list each `feat` and `fix` twice, and a footer
+in a branch commit's body never reaches `main`.
+
+To force a version, put the footer in the squash commit itself: the first release, 1.0.0,
+came from merging the setup PR with `gh pr merge --squash --body "Release-As: 1.0.0"`.
+It applies to that one release, so nothing needs removing afterward.
+
+A release is not a deploy. Vercel deploys every push to `main` as before, the release
+PR's merge included, and nothing waits on a tag. The job installs nothing and runs no
+tests, so it takes seconds of Actions time. Its settings are
+`release-please-config.json` and `.release-please-manifest.json`, held to
+`package.json` by `src/release-please.test.ts`.
+
+The release PR is opened by the workflow's own token, so it starts no CI; its diff is
+release-please's alone, and `main` has no required checks, so it merges as it is. CI
+runs on `main` after the merge. Actions may open it only while the repo allows it:
+Settings, Actions, General, Workflow permissions, "Allow GitHub Actions to create and
+approve pull requests". Without it the Release run fails on `main`, and nothing else does.
+
 ### Deployment notices
 
 `.github/workflows/discord.yml` posts to the site's Discord channel when a production
 deploy succeeds or fails, and when CI goes red on a push to `main`. A deploy lists the
 pull requests merged since the last good one; a red CI names each failed job and step.
-It's the shared notices workflow, copied from Roster's, without releases or a version,
-which this site doesn't have. It needs the `DISCORD_WEBHOOK_URL` secret, and skips
+It's the shared notices workflow, copied from Roster's, without its release posts: a
+release here is a tag and a changelog, not news. It needs the `DISCORD_WEBHOOK_URL` secret, and skips
 cleanly without it. The repo is public and a deploy runs the copy in the deployed
 commit, so Vercel's Git Fork Protection stays on. To send a test by hand, run the
 Discord workflow from the Actions tab and choose a message.
