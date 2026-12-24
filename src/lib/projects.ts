@@ -90,8 +90,8 @@ export const projects: Project[] = [
         /* Re-check this whenever the case study twin is re-checked. It is the
            fallback for the same live figure, and unlike that one it carries no
            date, so a stale value here asserts itself as present tense. */
-        /* api.gameverdict.app/api/stats, 15 Nov 2026. */
-        value: "2,153 games tracked",
+        /* api.gameverdict.app/api/stats, 24 Dec 2026. */
+        value: "2,340 games tracked",
         accent: true,
         live: (stats) => `${stats.games?.toLocaleString("en-US")} games tracked`,
       },
@@ -219,8 +219,8 @@ export const projects: Project[] = [
     world: { press: "#23604a", blueline: "#5c8b77", pressInk: "#23604a", bluelineInk: "#93bba8" },
     props: [
       { label: "Stack", value: "Expo 58 · React Native · Skia" },
-      /* Jest's total in CI at 0e6aeed, 11 Dec 2026; the steps are ROADMAP's index there. */
-      { label: "Scale", value: "3,354 tests · 12 of 12 steps", accent: true },
+      /* Jest's total in CI at 8c00113, 24 Dec 2026; the steps are ROADMAP's index there. */
+      { label: "Scale", value: "3,526 tests · 12 of 12 steps", accent: true },
       { label: "Note", value: "Collects nothing, sends nothing" },
     ],
   },

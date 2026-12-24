@@ -295,9 +295,9 @@ export const caseStudies: Record<string, CaseStudy> = {
       /* Verdicts leads: games tracked is inventory that was imported, verdicts
          cast is people turning up to settle the argument, which is the whole
          premise. Both are live; the values here are only the fallback. */
-      /* api.gameverdict.app/api/stats, read once on 15 Nov 2026 at 09:59 CST. */
-      { value: "3,569", label: "Verdicts cast", source: "Nov 2026 snapshot", live: "verdicts" },
-      { value: "2,153", label: "Games tracked", source: "Nov 2026 snapshot", live: "games" },
+      /* api.gameverdict.app/api/stats, read once on 24 Dec 2026. */
+      { value: "3,748", label: "Verdicts cast", source: "Dec 2026 snapshot", live: "verdicts" },
+      { value: "2,340", label: "Games tracked", source: "Dec 2026 snapshot", live: "games" },
       /* Counted off `origin/main`. That is NOT this repo's default branch -
          game-verdict releases from `dev` - but `main` is its release line, so
          this counts shipped work rather than whatever `dev` is carrying, and it
@@ -305,8 +305,8 @@ export const caseStudies: Record<string, CaseStudy> = {
          is private, so there is nothing for the GitHub reader to reach, which
          makes it the only number on this card that can go stale silently. */
       /* `git rev-list --count origin/main` after a fetch: main is dev plus its
-         release merges. ac9a101, 10 Dec 2026. */
-      { value: "1,324", label: "Commits", source: "Dec 2026 snapshot" },
+         release merges. f685306, 24 Dec 2026. */
+      { value: "1,370", label: "Commits", source: "Dec 2026 snapshot" },
       { value: "50 KB", label: "Per browse page", source: "was 1.8 MB" },
     ],
     stack: [
@@ -748,8 +748,8 @@ export const caseStudies: Record<string, CaseStudy> = {
         /* Matches `git rev-list --count origin/main` after a fetch, which is
            the same count the GitHub API reports and the same thing the live
            path above renders. Not a local working copy, which drifts ahead.
-           Last checked 12 Dec 2026, at ad4f049. */
-        value: "453",
+           Last checked 24 Dec 2026, at bac8313. */
+        value: "466",
         label: "Commits",
         source: "since Feb 2026",
         commitsFrom: "blakesteve/roster",
@@ -774,7 +774,8 @@ export const caseStudies: Record<string, CaseStudy> = {
       { k: "Runtime", v: "React 19" },
       { k: "Language", v: "TypeScript, strict" },
       { k: "Styling", v: "Tailwind CSS v4" },
-      { k: "Build", v: "Vite, ES + UMD + d.ts" },
+      /* vite.config.ts at bac8313, 24 Dec 2026: es and cjs. */
+      { k: "Build", v: "Vite, ES + CJS + d.ts" },
       { k: "A11y", v: "Headless UI + Radix" },
       { k: "Docs", v: "Storybook" },
       { k: "Tests", v: "Vitest + Playwright" },
@@ -1612,7 +1613,8 @@ export const caseStudies: Record<string, CaseStudy> = {
     also: [
       { k: "Words", v: "In catalogs, never typed into a view" },
       { k: "Checks", v: "A pseudo-locale renders every view" },
-      { k: "Bundle", v: "Nine rules on what ships to a browser" },
+      /* scripts/check-bundle.mjs, ten rules, origin/main 8f7302b, 24 Dec 2026. */
+      { k: "Bundle", v: "Ten rules on what ships to a browser" },
       { k: "Bell", v: "Love, comments, friends and names" },
     ],
     body: (
@@ -1840,7 +1842,8 @@ export const caseStudies: Record<string, CaseStudy> = {
          measurement, so the study doesn't print it. */
       { value: "120 fps", label: "Ink on a 120 Hz phone", source: "Pixel 9 Pro, 120 Hz" },
       { value: "25 ms", label: "Opening a year's notebook", source: "Pixel, cold, median; was 495" },
-      { value: "3,354", label: "Tests", source: "CI at 0e6aeed, Dec 2026 snapshot" },
+      /* Jest total in CI run 51637312762 at 8c00113, 24 Dec 2026: 3,524 passed, 2 skipped. */
+      { value: "3,526", label: "Tests", source: "CI at 8c00113, Dec 2026 snapshot" },
       { value: "12 of 12", label: "Build steps done", source: "Dec 2026 snapshot" },
     ],
     stack: [
