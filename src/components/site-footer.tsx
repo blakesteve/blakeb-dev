@@ -19,6 +19,14 @@ export const CONTACT = {
   linkedin: "https://www.linkedin.com/in/blake-ball-35845845/",
 } as const;
 
+/**
+ * The copyright line, for the year it's rendered in. The pages are static, so
+ * that's the build, as with the career durations (`career.ts`): any deploy in a
+ * new year moves it on.
+ */
+export const copyright = (now: Date = new Date()) =>
+  `© ${now.getUTCFullYear()} Ball Collaborative LLC`;
+
 const LINKS = [
   { label: "GitHub", href: CONTACT.github, external: true },
   { label: "LinkedIn", href: CONTACT.linkedin, external: true },
@@ -59,7 +67,7 @@ export function SiteFooter({ pageLinks }: { pageLinks?: ReactNode }) {
 
         <div className="flex flex-wrap gap-x-5 gap-y-1">
           <REyebrow>Set in Archivo, Source Serif &amp; IBM Plex Mono</REyebrow>
-          <REyebrow>© 2026 Blake Ball</REyebrow>
+          <REyebrow>{copyright()}</REyebrow>
         </div>
       </div>
     </footer>
